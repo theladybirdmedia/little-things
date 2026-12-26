@@ -670,7 +670,7 @@ body[data-v=today] .lfoot i{color:rgb(255 255 255/.8)}
   <p class="lead">Your writing is locked with your password and saved to your account, so it comes back if you change or lose your phone. Only you can read it. You can also download your own copy anytime.</p>
   <div class="tools"><button class="btn" id="bk">Download a backup</button><button class="btn ghost" id="rs">Restore from a backup</button><input type="file" id="rsf" accept=".json,application/json" hidden></div>
   <div class="tools"><button class="btn ghost" id="readable">Download my journal to read or print</button></div>
-  <p class="hint">Photos, videos and voice notes are not included in backups. They stay on this phone, so save the special ones to your gallery too.</p>
+  <p class="hint">Photos, videos and voice notes are not included in backups. They stay on this device, so save the special ones to your gallery too.</p>
  </div>
  <div class="card"><h2>Put it on your home screen</h2><p class="lead">Open it like an app, in one tap.</p>
   <p style="margin:0"><b>iPhone:</b> in Safari, tap the Share button, then <b>Add to Home Screen</b>.<br><b>Android:</b> in Chrome, tap the three dots, then <b>Add to Home screen</b> or <b>Install app</b>.</p></div>
@@ -708,18 +708,22 @@ body[data-v=today] .lfoot i{color:rgb(255 255 255/.8)}
  <div class="wrap">
   <div class="seg" id="atabs" role="group" aria-label="Account"><button id="atu" aria-pressed="true">Create account</button><button id="ati" aria-pressed="false">Sign in</button></div>
   <div class="card">
+   <div id="apick" hidden><button class="btn" type="button" id="pkpin" style="width:100%;min-height:56px;font-size:17px">🔒&nbsp; Use my PIN</button>
+    <button class="gbtn" type="button" id="pkg" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+    <button class="btn ghost" type="button" id="pkem" style="width:100%;min-height:52px;margin-top:12px">✉️&nbsp; Sign in with email</button>
+    <p style="text-align:center;margin:14px 0 0"><button class="linkb" type="button" id="pkso" hidden>Not you? Sign out</button></p></div>
    <div id="gw"><button class="gbtn" id="ggo" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button><div class="orl">or use your email</div></div>
    <p class="hint" id="ameem" hidden></p>
-   <div id="arec" hidden><div class="lab" style="margin-top:0">Accounts on this phone</div><p class="hint" style="margin-top:0">Tap one, then type its password.</p><div class="chips" id="areclist"></div></div>
+   <div id="arec" hidden><div class="lab" style="margin-top:0">Accounts on this device</div><p class="hint" style="margin-top:0">Tap one, then type its password.</p><div class="chips" id="areclist"></div></div>
    <div id="aemw"><div class="lab">Email address</div><input type="email" id="aem" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></div>
    <div id="apww"><div class="lab" id="apwl">Password</div><div class="pw"><input type="password" id="apw" autocomplete="new-password"><button id="apwt" type="button">Show</button></div><p class="hint" id="apwh">At least 8 characters.</p></div>
    <div id="anw" hidden><div class="lab" id="anl">New password</div><div class="pw"><input type="password" id="anew" autocomplete="new-password"><button id="anwt" type="button">Show</button></div><p class="hint" id="anh">At least 8 characters.</p></div>
    <div class="aerr" id="aerr" role="alert"></div><div class="aok" id="aok" role="status"></div>
    <div class="tools"><button class="btn" id="ago" style="width:100%;min-height:52px">Create my account</button></div>
-   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:8px"><button class="linkb" id="aforgot" hidden>Forgot your password?</button><button class="linkb" id="arc" hidden>Use my recovery code</button><button class="linkb" id="afresh" hidden>I've lost my recovery code too</button><button class="linkb" id="aback" hidden>Go back</button><button class="linkb" id="aso" hidden>Not you? Sign out</button></div>
+   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:8px"><button class="linkb" id="aforgot" hidden>Forgot your password?</button><button class="linkb" id="arc" hidden>Use my recovery code</button><button class="linkb" id="afresh" hidden>I've lost my recovery code too</button><button class="linkb" id="aback" hidden>Go back</button><button class="linkb" id="aso" hidden>Not you? Sign out</button><button class="linkb" id="aback2" type="button" hidden>← Other ways to sign in</button></div>
   </div>
-  <p class="hint" style="text-align:center;margin:6px 0 6px">Only you can read your journal. It's locked with your password before it's saved, so not even we can read it. Photos, videos and voice notes stay on your phone.</p>
-  <p style="text-align:center;margin:0 0 8px"><button class="linkb" data-legal>Privacy and terms</button></p>
+  <p class="hint" style="text-align:center;margin:6px 0 6px">Your journal is private and locked before it's saved. Photos, videos and voice notes stay on your phone.</p>
+  <p style="text-align:center;margin:0 0 8px"><a class="linkb" href="/privacy.html">Privacy and terms</a></p>
   <p class="ltag dark">The beauty of living is in the details.<br>Little Things · Made by Chidubem Gabson</p>
  </div>
 </div>
@@ -727,7 +731,7 @@ body[data-v=today] .lfoot i{color:rgb(255 255 255/.8)}
  <div style="display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 0 4px"><small style="font:italic 400 17px 'Playfair Display',serif;color:var(--mute)">Little Things</small><button class="btn ghost small" id="legalx">Close</button></div>
  <h1 style="font-size:36px;color:var(--pcd);margin-top:6px">Privacy and terms</h1><p class="hint">Last updated 10 December 2026</p>
  <div class="card"><h2>In short</h2><ul style="margin:6px 0;padding-left:20px">
-  <li>Your journal is locked with your password before it's saved. <b>We can't read it.</b></li>
+  <li>If you sign up with your email, your journal is locked with your password before it's saved. <b>We can't read it.</b></li><li>If you sign in with Google, your journal is locked with a private key kept in your account, so you don't need a second password. Only your signed-in account can open it.</li>
   <li>Photos, videos and voice notes stay on your phone. We never receive them.</li>
   <li>We keep your email address and username so we know who has joined Little Things. That is all we see about you.</li>
   <li>We don't sell your data and there are no ads.</li>
@@ -766,16 +770,15 @@ body[data-v=today] .lfoot i{color:rgb(255 255 255/.8)}
 <div class="wintro"><p>Your growth is a journey, and every part of it is worth documenting. The beautiful days, the difficult ones, the little wins, the unanswered questions and the person you're slowly becoming.</p><p>This is your little space to understand a whole lot about yourself and make sense of your thoughts and experiences.</p><p class="wlast">Because every version of you deserves to be remembered, and it all starts with the little things.</p></div></div></div>
  <div class="wrap">
   <div class="card"><h2>What's inside</h2>
-   <ul><li><b>A daily page:</b> your mood, gratitude, prayer, habits and an evening reflection.</li><li><b>A to-do planner</b> you can turn into your phone wallpaper.</li><li><b>Photos, videos and voice notes</b> to keep the moments that matter.</li><li><b>A question every day</b> to help you know yourself better.</li><li><b>My year:</b> your goals for 2027, 3 goals every month, a letter to December you, and a countdown of the weeks.</li><li><b>Insights:</b> your streak, and every week, a description of who you've been, based on what you wrote.</li><li><b>Locked with your PIN.</b> Only you can read your journal, not even us.</li></ul></div>
+   <ul><li><b>A daily page:</b> your mood, gratitude, prayer, habits and an evening reflection.</li><li><b>A to-do planner</b> you can turn into your phone wallpaper.</li><li><b>Photos, videos and voice notes</b> to keep the moments that matter.</li><li><b>A question every day</b> to help you know yourself better.</li><li><b>My year:</b> your goals for 2027, 3 goals every month, a letter to December you, and a countdown of the weeks.</li><li><b>Insights:</b> your streak, and every week, a description of who you've been, based on what you wrote.</li><li><b>Locked with your PIN.</b> Your journal stays private.</li></ul></div>
   <div class="card"><h2>Let's set it up</h2>
    <p class="lead">Two quick things and you're in.</p>
    <input type="hidden" id="wn"><input type="hidden" id="ww"><div id="wthemes" hidden></div>
    <div class="lab">Profile picture <span style="font-weight:400;color:var(--mute)">(optional)</span></div><div class="avpick"><button type="button" class="av big" id="wav" aria-label="Choose a profile picture"></button><div><button type="button" class="btn ghost small" id="wavb">Choose a photo</button><button type="button" class="linkb" id="wavx" hidden>Remove</button></div><input type="file" id="wavf" accept="image/*" hidden></div>
    <div class="lab">Choose a username</div><div class="uname"><b>@</b><input type="text" id="wu" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="yourname2027" aria-label="Username"></div>
    <p class="hint">Letters, numbers, dots and underscores.</p>
-   <div class="lab">Create a 4-digit PIN</div><input type="password" id="wp" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="4-digit PIN" class="wpin">
-   <div class="lab">Type your PIN again</div><input type="password" id="wp2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="Confirm PIN" class="wpin">
-   <p class="hint">You'll use this PIN to open your journal on this phone.</p>
+   <div class="lab">Your 4-digit PIN</div><button class="btn ghost" type="button" id="wpinb" style="width:100%;min-height:52px">🔒&nbsp; Create my PIN</button><input type="hidden" id="wp"><input type="hidden" id="wp2">
+   <p class="hint">You'll use this PIN to open your journal.</p>
    <div class="tools"><button class="btn" id="wgo" style="width:100%">Open my journal</button></div>
   </div>
  </div>
@@ -1147,7 +1150,9 @@ async function newRc(){const k=await getKeys();const raw=ub64(localStorage.getIt
 /* returns "ok", "new" (fresh keys made, show code), or "locked" (needs the unlock screen) */
 async function ensureKey(){const saved=localStorage.getItem(KK(ME.uid));
  const k=await getKeys();
- if(saved&&k){try{await useRaw(ub64(saved));return"ok"}catch(e){}}
+ if(saved&&k){try{await useRaw(ub64(saved));if(isG()&&!k.g){k.g=saved;await FB.F.setDoc(keysRef(),k)}return"ok"}catch(e){}}
+ if(k&&k.g){await useRaw(ub64(k.g));return"ok"}
+ if(!k&&isG()){const raw=rnd(32);await FB.F.setDoc(keysRef(),{v:2,g:b64(raw)});await useRaw(raw);return"ok"}
  if(!k){if(pendingPw){const rc=await createKeys(pendingPw);pendingPw=null;pendingRc=rc;return"new"}return isG()?"setup":"locked"}
  if(pendingPw){try{await useRaw(await unwrapRaw(k.pw,pendingPw));pendingPw=null;return"ok"}catch(e){}}
  return"locked"}
@@ -1175,13 +1180,13 @@ function authShow(mode){authMode=mode;gSetup=false;const A=$("#auth");A.classLis
  const up=mode=="up",inn=mode=="in",rs=mode=="reset",ra=mode=="reauth",cp=mode=="chpw",ce=mode=="chem",ul=mode=="unlock",ur=mode=="unlockrc",acc=ra||cp||ce||ul||ur;
  $("#atabs").hidden=!(up||inn);$("#gw").hidden=!(up||inn);$("#atu").setAttribute("aria-pressed",up);$("#ati").setAttribute("aria-pressed",inn);
  $("#ah").textContent=up?"Create your account":inn?"Welcome back":rs?"Reset your password":cp?"Change your password":ce?"Change your email":ul?"Unlock your journal":ur?"Use your recovery code":"Confirm it's you";
- $("#al").textContent=up?"Your account keeps your journal safe. If you change or lose your phone, sign in and your writing comes back.":inn?"Sign in to open your journal.":rs?"Type your email. We'll send you a link to make a new password. After that, you'll need your recovery code to open your old entries.":ul?"Your journal is locked with your password so only you can read it. Type your password to open it on this phone.":ur?"Type your current password and the recovery code you saved when you created your account.":cp?"Type the password you use now, then choose a new one.":ce?"Type your password, then the new email you want to use.":(reauthThen&&reauthThen.why)||"Type your account password.";
+ $("#al").textContent=up?"Your account keeps your journal safe. If you change or lose your phone, sign in and your writing comes back.":inn?"Sign in to open your journal.":rs?"Type your email. We'll send you a link to make a new password. After that, you'll need your recovery code to open your old entries.":ul?"Your journal is locked with your password so only you can read it. Type your password to open it on this device.":ur?"Type your current password and the recovery code you saved when you created your account.":cp?"Type the password you use now, then choose a new one.":ce?"Type your password, then the new email you want to use.":(reauthThen&&reauthThen.why)||"Type your account password.";
  $("#aemw").hidden=acc;$("#apww").hidden=rs;$("#apwl").textContent=cp||ur?"Your current password":"Password";$("#apw").setAttribute("autocomplete",up?"new-password":"current-password");$("#apwh").hidden=!up;
  $("#anw").hidden=!(cp||ce||ur);$("#anl").textContent=cp?"New password":ur?"Recovery code":"New email address";const nw=$("#anew");nw.type=cp?"password":ur?"text":"email";nw.value="";nw.setAttribute("autocomplete",cp?"new-password":ur?"off":"email");nw.setAttribute("autocapitalize",ur?"characters":"none");nw.placeholder=ur?"XXXX-XXXX-XXXX-XXXX":"";$("#anwt").hidden=!cp;$("#anh").hidden=!cp;
  const rec=recentAccts().filter(e=>!ME||e!=ME.email);$("#arec").hidden=!(inn&&rec.length);$("#areclist").innerHTML=rec.map(e=>`<button class="chip" type="button" data-rec="${esc(e)}">${esc(e)}</button>`).join("");
  $("#ago").textContent=up?"Create my account":inn?"Sign in":rs?"Send me the link":cp?"Change my password":ce?"Change my email":ul?"Unlock":ur?"Unlock with my code":"Continue";
  $("#aforgot").hidden=!(inn||ra||cp||ce);$("#aback").hidden=!(rs||ra||cp||ce||ur);$("#arc").hidden=!ul;$("#aso").hidden=!(ul||ur);$("#afresh").hidden=!ur;$("#ameem").hidden=!acc;if(acc&&ME)$("#ameem").textContent="Signed in as "+ME.email;
- if(isG()){if(ra){$("#apww").hidden=true;$("#al").textContent="Confirm with your Google account to continue.";$("#ago").textContent="Confirm with Google";$("#aforgot").hidden=true}if(ur){$("#apwl").textContent="New journal password";$("#al").textContent="Type the recovery code you saved, then choose a new journal password."}if(ul){$("#apwl").textContent="Journal password";$("#al").textContent="Type your journal password to open your journal on this phone."}if(cp){$("#ah").textContent="Change your journal password";$("#al").textContent="Type your journal password now, then choose a new one.";$("#apwl").textContent="Your current journal password";$("#aforgot").hidden=true}}
+ if(isG()){if(ra){$("#apww").hidden=true;$("#al").textContent="Confirm with your Google account to continue.";$("#ago").textContent="Confirm with Google";$("#aforgot").hidden=true}if(ur){$("#apwl").textContent="New journal password";$("#al").textContent="Type the recovery code you saved, then choose a new journal password."}if(ul){$("#apwl").textContent="Journal password";$("#al").textContent="Type your journal password to open your journal on this device."}if(cp){$("#ah").textContent="Change your journal password";$("#al").textContent="Type your journal password now, then choose a new one.";$("#apwl").textContent="Your current journal password";$("#aforgot").hidden=true}}
  $("#apw").value="";setTimeout(()=>(acc?$("#apw"):$("#aem")).focus(),80)}
 const RKEY="rby-journal-accts";
 function recentAccts(){try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return[]}}
@@ -1195,7 +1200,7 @@ async function authGo(){const b=$("#ago"),em=$("#aem").value.trim()||(ME&&ME.ema
   if(authMode=="up"){pendingPw=pw;const c=await U.createUserWithEmailAndPassword(auth,em,pw);try{await U.sendEmailVerification(c.user)}catch(e){}}
   else if(authMode=="in"){pendingPw=pw;await U.signInWithEmailAndPassword(auth,em,pw)}
   else if(authMode=="unlock"&&gSetup){if(pw.length<8){$("#aerr").textContent="Use at least 8 characters for your journal password.";b.disabled=false;b.textContent=old;return}pendingRc=await createKeys(pw);gSetup=false;authHide();await finishLogin()}
-  else if(authMode=="unlock"){const k=await getKeys();try{await useRaw(await unwrapRaw(k.pw,pw))}catch(x){$("#aerr").textContent="That password doesn't open this journal. If you reset your password, tap Use my recovery code.";b.disabled=false;b.textContent=old;return}authHide();await finishLogin()}
+  else if(authMode=="unlock"){const k=await getKeys();try{const rw=await unwrapRaw(k.pw,pw);await useRaw(rw);if(isG()){k.g=b64(rw);await FB.F.setDoc(keysRef(),k)}}catch(x){$("#aerr").textContent="That password doesn't open this journal. If you reset your password, tap Use my recovery code.";b.disabled=false;b.textContent=old;return}authHide();await finishLogin()}
   else if(authMode=="unlockrc"){const rc=normRc($("#anew").value);if(rc.length<16){$("#aerr").textContent="Type all 16 letters and numbers of your recovery code.";b.disabled=false;b.textContent=old;return}
    if(isG()){if(pw.length<8){$("#aerr").textContent="Choose a new journal password with at least 8 characters.";b.disabled=false;b.textContent=old;return}}else await U.reauthenticateWithCredential(ME,U.EmailAuthProvider.credential(ME.email,pw));const k=await getKeys();
    try{await useRaw(await unwrapRaw(k.rc,rc))}catch(x){$("#aerr").textContent="That recovery code isn't right. Check each letter and try again.";b.disabled=false;b.textContent=old;return}
@@ -1278,7 +1283,7 @@ async function boot(){$("#splash").classList.add("on");
    let r;try{r=await ensureKey()}catch(e){const sv=localStorage.getItem(KK(u.uid));if(sv){try{await useRaw(ub64(sv));r="ok"}catch(x){r="off"}}else r="off"}
    if(r=="setup"){gSetupShow();return}
    if(r=="locked"){authShow("unlock");return}
-   if(r=="off"){authShow("unlock");$("#aerr").textContent="Connect to the internet to unlock your journal on this phone.";return}
+   if(r=="off"){authShow("unlock");$("#aerr").textContent="Connect to the internet to unlock your journal on this device.";return}
    await finishLogin()})}
  catch(e){$("#splash").classList.remove("on");
   if(st.uid){toast("You're offline. Your writing will sync when you're back online.");afterLogin()}
@@ -1300,7 +1305,7 @@ document.addEventListener("click",async e=>{const id=e.target.id;if(!FB)return;c
  if(id=="achem")authShow("chem");
  if(id=="areset"){try{await U.sendPasswordResetEmail(auth,ME.email);toast("Sent. Check your email for the reset link.")}catch(err){toast(aerr(err))}}
  if(id=="aswitch"){if(!confirm("Switch account? Your journal is saved to this account and comes back when you sign in again."))return;await push();localStorage.setItem("rby-journal-next","in");await U.signOut(auth)}
- if(id=="aout"){if(!confirm("Sign out? Your writing is saved in your account. Photos, videos and voice notes stay on this phone."))return;await push();localStorage.setItem("rby-journal-next","in");await U.signOut(auth)}
+ if(id=="aout"){if(!confirm("Sign out? Your writing is saved in your account. Photos, videos and voice notes stay on this device."))return;await push();localStorage.setItem("rby-journal-next","in");await U.signOut(auth)}
  if(id=="adel"){if(!confirm("Delete your account and everything in it? This can't be undone."))return;
   reauthThen={why:"To delete your account, type your password.",fn:async()=>{try{toast("Deleting…");const ds=await F.getDocs(F.collection(db,"users",ME.uid,"days"));for(const d of ds.docs)await F.deleteDoc(d.ref);await F.deleteDoc(F.doc(db,"users",ME.uid,"meta","main"));try{await F.deleteDoc(F.doc(db,"users",ME.uid,"meta","keys"))}catch(x){}await U.deleteUser(ME);wipeLocal();indexedDB.deleteDatabase("rby-journal-media");location.reload()}catch(err){toast(aerr(err))}}};authShow("reauth")}});
 /* forgot PIN: confirm the account password, then set a new PIN */
@@ -1632,6 +1637,47 @@ async function logSignup(extra){try{if(!ME||!FB)return;const{F,db}=FB;const p=(M
  await F.setDoc(F.doc(db,"signups",ME.uid),Object.assign({email:ME.email||"",method:p=="google.com"?"Google":"Email",created:ME.metadata&&ME.metadata.creationTime?new Date(ME.metadata.creationTime).toISOString():new Date().toISOString(),lastSeen:new Date().toISOString()},st.user?{username:st.user}:{},extra||{}),{merge:true})}catch(e){}}
 const _fl17=finishLogin;finishLogin=async function(){const r=await _fl17.apply(this,arguments);logSignup();return r};
 $("#wgo").addEventListener("click",()=>setTimeout(()=>{if(st.user&&st.started)logSignup({username:st.user,setupDone:new Date().toISOString()})},900));
+
+/* ===== v20: three ways to sign in, and a phone-lock style PIN setup ===== */
+const LSUB=()=>$("#lock .in > p");
+let pinMode="open",pinFirst="";
+const _sl20=showLock;
+showLock=function(){if(window._pickNext&&ME){lockOpened=false;authShow("pick");return}pinMode="open";_sl20();LSUB().textContent="Enter your PIN to open your journal.";$("#forgot").textContent="I forgot my PIN"};
+function pinSetup(){pinMode="set1";pinFirst="";pinV="";dots();const L=$("#lock");L.classList.remove("ok");L.style.display="";L.classList.add("on");$("#lockhi").textContent="Create your PIN";LSUB().textContent="Choose 4 numbers you'll remember.";$("#pinerr").textContent="";$("#forgot").textContent="Cancel"}
+const _tp20=tryPin;
+tryPin=async function(){if(!pinMode.startsWith("set"))return _tp20();if(pinV.length<4||pinBusy)return;
+ if(pinMode=="set1"){pinFirst=pinV;pinMode="set2";pinV="";dots();$("#lockhi").textContent="Type it again";LSUB().textContent="Enter the same 4 numbers to confirm.";return}
+ pinBusy=true;
+ if(pinV==pinFirst){$("#wp").value=$("#wp2").value=pinFirst;pinMode="open";const L=$("#lock");L.classList.add("ok");$("#wpinb").innerHTML="✓&nbsp; PIN created · Change";setTimeout(()=>{L.classList.remove("on","ok");pinBusy=false;pinV="";dots()},600)}
+ else{const d=$("#pdots");d.classList.add("bad");$("#pinerr").textContent="The PINs didn't match. Let's try again.";if(navigator.vibrate)navigator.vibrate(120);setTimeout(()=>{d.classList.remove("bad");pinV="";dots();pinBusy=false;pinMode="set1";$("#lockhi").textContent="Create your PIN";LSUB().textContent="Choose 4 numbers you'll remember."},700)}};
+$("#forgot").removeEventListener("click",forgotPin);
+$("#forgot").addEventListener("click",()=>{if(pinMode.startsWith("set")){pinMode="open";pinV="";dots();$("#lock").classList.remove("on");return}forgotPin()});
+$("#wpinb").addEventListener("click",pinSetup);
+document.addEventListener("click",e=>{if(!e.target.closest("#wgo"))return;const u=cleanU($("#wu").value);if(u.length>=3&&!/^\d{4}$/.test($("#wp").value)){e.stopPropagation();e.preventDefault();pinSetup()}},true);
+/* sign in choices */
+const _as20=authShow;
+function pickForm(show){$("#apick").hidden=show;["#aemw","#apww"].forEach(i=>$(i).hidden=!show);$("#ago").parentElement.hidden=!show;$("#aforgot").parentElement.hidden=!show;$("#gw").hidden=true;if(!show)$("#arec").hidden=true}
+authShow=function(m){const pick=m=="pick",pe=m=="pickem";_as20(pick||pe?"in":m);
+ $("#apick").hidden=true;$("#ago").parentElement.hidden=false;$("#aforgot").parentElement.hidden=false;$("#aback2").hidden=true;$("#pkso").hidden=true;
+ if(m=="in"||pick){pickForm(false);$("#pkpin").hidden=!pick;$("#al").textContent=pick?"How would you like to open your journal?":"How would you like to sign in?";
+  if(pick){authMode="pick";$("#atabs").hidden=true;$("#pkso").hidden=false;const n=(st.user||st.name||"").split(" ")[0];$("#ah").textContent=n?"Welcome back, "+n:"Welcome back"}
+  setTimeout(()=>{if(document.activeElement)document.activeElement.blur()},100)}
+ if(pe){authMode="pickem";$("#atabs").hidden=true;pickForm(true);$("#aem").value=ME?ME.email:"";$("#aforgot").hidden=true;$("#aback2").hidden=false;$("#ago").textContent="Sign in";$("#al").textContent="Sign in with your email and password.";const n=(st.user||st.name||"").split(" ")[0];$("#ah").textContent=n?"Welcome back, "+n:"Welcome back";setTimeout(()=>$("#apw").focus(),80)}};
+function openAfterPick(){authHide();lockOpened=true;$("#lock").classList.remove("on")}
+const _ag20=authGo;
+authGo=async function(){if(authMode!="pickem")return _ag20();const b=$("#ago"),pw=$("#apw").value;$("#aerr").textContent="";
+ if(isG()){$("#aerr").textContent="You joined with Google. Use your PIN or Continue with Google.";return}
+ if(!pw){$("#aerr").textContent="Type your password.";return}
+ b.disabled=true;const old=b.textContent;b.textContent="Please wait…";
+ try{const{U}=FB;await U.reauthenticateWithCredential(ME,U.EmailAuthProvider.credential(ME.email,pw));openAfterPick()}catch(e){$("#aerr").textContent=aerr(e)}
+ b.disabled=false;b.textContent=old};
+document.addEventListener("click",async e=>{const id=e.target.closest("button")&&e.target.closest("button").id;if(!id)return;
+ if(id=="pkpin"){authHide();pinMode="open";_sl20();LSUB().textContent="Enter your PIN to open your journal.";$("#forgot").textContent="I forgot my PIN"}
+ if(id=="pkg"){$("#aerr").textContent="";if(authMode=="pick"){if(!isG()){$("#aerr").textContent="You joined with your email. Use your PIN or sign in with email.";return}try{const{U}=FB;const pr=new U.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});await U.reauthenticateWithPopup(ME,pr);openAfterPick()}catch(x){if(x&&x.code!="auth/popup-closed-by-user"&&x.code!="auth/cancelled-popup-request")$("#aerr").textContent=x.code=="auth/user-mismatch"?"That's a different Google account. Choose the one you joined with.":aerr(x)}}else gSign()}
+ if(id=="pkem"){if(authMode=="pick")authShow("pickem");else{pickForm(true);$("#arec").hidden=!recentAccts().length;$("#aback2").hidden=false;$("#al").textContent="Sign in with your email and password.";setTimeout(()=>$("#aem").focus(),80)}}
+ if(id=="aback2"){authShow(authMode=="pickem"?"pick":"in")}
+ if(id=="pkso"&&FB){localStorage.setItem("rby-journal-next","in");FB.U.signOut(FB.auth)}});
+const _al20=afterLogin;afterLogin=function(){window._pickNext=true;try{_al20()}finally{window._pickNext=false}};
 
 boot();
 </script>

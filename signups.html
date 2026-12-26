@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Little Things · Sign-ups</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b1426;--acc:#7a2b40;--mute:#8a6b74;--line:#efdbe0;--bg:#fff6f4;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#ffe6da,#f9cdd3 420px,#fff6f4 900px);background-attachment:fixed;color:var(--ink);font:400 15.5px/1.5 "Outfit",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:22px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font:600 30px/1.1 "Playfair Display",serif;margin:0}
+.tag{font:italic 400 15px "Playfair Display",serif;color:var(--mute);margin:4px 0 0}
+.btn{border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 14.5px "Outfit",sans-serif;padding:11px 18px;cursor:pointer;min-height:44px}
+.btn.ghost{background:rgb(255 255 255/.7);color:var(--ink)}
+.card{background:rgb(255 255 255/.82);border-radius:20px;padding:18px;box-shadow:0 4px 20px rgb(60 10 30/.06);margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:rgb(255 255 255/.82);border-radius:18px;padding:14px 16px}
+.kpi small{display:block;font:500 12px "Outfit";letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.kpi b{display:block;font:600 30px/1.15 "Playfair Display",serif;margin-top:4px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:10px}
+.bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar i{display:block;width:100%;background:var(--acc);border-radius:6px 6px 0 0;min-height:2px}
+.bar span{font-size:10.5px;color:var(--mute);margin-top:4px;white-space:nowrap}
+.bar em{font-style:normal;font-size:11px;color:var(--ink);margin-bottom:3px}
+h2{font:600 19px "Playfair Display",serif;margin:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+input[type=search]{font:16px "Outfit";border:1.5px solid var(--line);border-radius:999px;padding:10px 14px;min-width:220px;background:#fff;color:var(--ink)}
+.scroll{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font:600 12px "Outfit";letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.e{white-space:normal;word-break:break-all}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:#f6e4e9;color:var(--acc)}
+.pill.g{background:#e6f0ff;color:#1a4fa0}
+.center{text-align:center;padding:60px 18px}
+.center h2{font-size:24px;margin-bottom:8px}
+.msg{color:var(--mute);margin:0 0 18px}
+.err{color:#a3243b;margin-top:12px}
+.foot{text-align:center;color:var(--mute);font-size:12.5px;margin-top:24px}
+.foot i{font-family:"Playfair Display",serif;display:block;font-size:14px;color:var(--ink);opacity:.8}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:26px}input[type=search]{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><div><h1>Little Things · Sign-ups</h1><p class="tag">Who has joined your 2027 journal</p></div><div id="who"></div></header>
+
+ <div id="gate" class="card center">
+  <h2>Sign in to see your sign-ups</h2>
+  <p class="msg">Only the owner's Google account can open this page.</p>
+  <button class="btn" id="gin">Continue with Google</button>
+  <p class="err" id="gerr"></p>
+ </div>
+
+ <div id="dash" hidden>
+  <div class="kpis">
+   <div class="kpi"><small>Total sign-ups</small><b id="k1">0</b></div>
+   <div class="kpi"><small>Today</small><b id="k2">0</b></div>
+   <div class="kpi"><small>Last 7 days</small><b id="k3">0</b></div>
+   <div class="kpi"><small>Finished setup</small><b id="k4">0</b></div>
+  </div>
+  <div class="card"><h2>New sign-ups, last 14 days</h2><div class="bars" id="bars"></div></div>
+  <div class="card">
+   <div class="row"><h2 id="lh">Everyone who signed up</h2><div class="row"><input type="search" id="q" placeholder="Search email or username" aria-label="Search"><button class="btn ghost" id="csv">Download CSV</button><button class="btn ghost" id="ref">Refresh</button></div></div>
+   <div class="scroll"><table><thead><tr><th>Signed up</th><th>Username</th><th>Email</th><th>How</th><th>Last opened</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <p class="msg" id="empty" hidden style="margin-top:14px">No sign-ups yet. They'll appear here as soon as people join.</p>
+  </div>
+ </div>
+ <p class="foot"><i>The beauty of living is in the details.</i>Little Things · Made by Chidubem Gabson</p>
+</div>
+
+<script type="module">
+{
+const CFG={apiKey:"AIzaSyBbb9Z48igxfcpvzjPYOUbnwPjBDmvwgcE",authDomain:"my-2027-journal.firebaseapp.com",projectId:"my-2027-journal",storageBucket:"my-2027-journal.firebasestorage.app",messagingSenderId:"320137603128",appId:"1:320137603128:web:598174bb2ffd2f58141ecd"};
+const V="10.12.2",base=`https://www.gstatic.com/firebasejs/${V}/`;
+const [A,U,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+const app=A.initializeApp(CFG),auth=U.getAuth(app),db=F.getFirestore(app);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const fmt=iso=>{if(!iso)return"—";const d=new Date(iso);return isNaN(d)?"—":d.toLocaleDateString([], {day:"numeric",month:"short",year:"numeric"})+", "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})};
+let ROWS=[];
+
+$("#gin").addEventListener("click",async()=>{$("#gerr").textContent="";try{await U.signInWithPopup(auth,new U.GoogleAuthProvider())}catch(e){$("#gerr").textContent="Sign-in didn't work. Try again."}});
+
+U.onAuthStateChanged(auth,async u=>{
+ if(!u){$("#gate").hidden=false;$("#dash").hidden=true;$("#who").innerHTML="";return}
+ $("#who").innerHTML=`<button class="btn ghost" id="out">Sign out</button>`;$("#out").onclick=()=>U.signOut(auth);
+ await load();
+});
+
+async function load(){
+ try{
+  const snap=await F.getDocs(F.collection(db,"signups"));
+  ROWS=snap.docs.map(d=>d.data()).sort((a,b)=>String(b.created||"").localeCompare(String(a.created||"")));
+  $("#gate").hidden=true;$("#dash").hidden=false;draw();
+ }catch(e){
+  $("#gate").hidden=false;$("#dash").hidden=true;
+  $("#gerr").textContent=e&&e.code=="permission-denied"?"This Google account isn't allowed to see sign-ups. Sign out and use the owner's account.":"Couldn't load sign-ups. Check your internet and refresh.";
+  $("#who").innerHTML=`<button class="btn ghost" id="out">Sign out</button>`;$("#out").onclick=()=>U.signOut(auth);
+ }
+}
+
+function draw(){
+ const now=new Date(),tk=dkey(now),wk=new Date(now);wk.setDate(wk.getDate()-6);wk.setHours(0,0,0,0);
+ $("#k1").textContent=ROWS.length;
+ $("#k2").textContent=ROWS.filter(r=>r.created&&dkey(new Date(r.created))==tk).length;
+ $("#k3").textContent=ROWS.filter(r=>r.created&&new Date(r.created)>=wk).length;
+ $("#k4").textContent=ROWS.filter(r=>r.username).length;
+ const days=[];for(let i=13;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);days.push(d)}
+ const counts=days.map(d=>ROWS.filter(r=>r.created&&dkey(new Date(r.created))==dkey(d)).length),mx=Math.max(1,...counts);
+ $("#bars").innerHTML=days.map((d,i)=>`<div class="bar" title="${counts[i]} on ${d.toDateString()}"><em>${counts[i]||""}</em><i style="height:${Math.round(counts[i]/mx*100)}%"></i><span>${d.getDate()}/${d.getMonth()+1}</span></div>`).join("");
+ const q=$("#q").value.trim().toLowerCase();
+ const L=ROWS.filter(r=>!q||String(r.email).toLowerCase().includes(q)||String(r.username||"").toLowerCase().includes(q));
+ $("#lh").textContent=q?`${L.length} matching`:"Everyone who signed up";
+ $("#tb").innerHTML=L.map(r=>`<tr><td>${esc(fmt(r.created))}</td><td>${r.username?"@"+esc(r.username):'<span style="color:var(--mute)">Not set up yet</span>'}</td><td class="e">${esc(r.email)}</td><td><span class="pill ${r.method=="Google"?"g":""}">${esc(r.method||"Email")}</span></td><td>${esc(fmt(r.lastSeen))}</td></tr>`).join("");
+ $("#empty").hidden=ROWS.length>0;
+}
+$("#q").addEventListener("input",draw);
+$("#ref").addEventListener("click",load);
+$("#csv").addEventListener("click",()=>{
+ const head=["Signed up","Username","Email","How","Last opened"];
+ const cell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+ const lines=[head.map(cell).join(",")].concat(ROWS.map(r=>[r.created,r.username?"@"+r.username:"",r.email,r.method,r.lastSeen].map(cell).join(",")));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download=`little-things-signups-${dkey(new Date())}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+});
+}
+</script>
+</body>
+</html>

@@ -836,9 +836,9 @@ const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const monday=d=>{const x=new Date(d);const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);x.setHours(0,0,0,0);return x};
-const START=new Date(2027,0,1),END=new Date(2027,11,31);
-const live=()=>today()>=START;
-const tday=()=>{const t=today();return t<START?new Date(START):t>END?new Date(END):t};
+const START=new Date(2027,0,1),END=new Date(2027,11,31),OPEN=new Date(2026,11,26);
+const live=()=>today()>=OPEN;
+const tday=()=>{const t=today();return t<OPEN?new Date(OPEN):t>END?new Date(END):t};
 const doy=d=>Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
 
 /* content */
@@ -861,7 +861,7 @@ function renderToday(){$("#pre").hidden=live();$("#daily").hidden=!live();if(!li
  $("#reveal").innerHTML=key(d)=="2027-12-31"&&st.letter?`<div class="card"><h2>A letter from you</h2><p class="lead">You wrote this before 2027 began. Read it slowly.</p><div style="white-space:pre-wrap;font-family:'Caveat',cursive;font-size:24px;line-height:1.35">${esc(st.letter)}</div></div>`:"";
  $("#dname").textContent=isT?"Today":key(d)==key(addDays(today(),-1))?"Yesterday":DAYS[d.getDay()];
  $("#dsub").textContent=`${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;$("#dnum").textContent=d.getDate();
- const atEnd=key(d)==key(tday()),atStart=key(d)==key(START);$("#backtoday").hidden=atEnd;$("#nextd").disabled=atEnd;$("#nextd").style.opacity=atEnd?.35:1;$("#prevd").disabled=atStart;$("#prevd").style.opacity=atStart?.35:1;
+ const atEnd=key(d)==key(tday()),atStart=key(d)==key(OPEN);$("#backtoday").hidden=atEnd;$("#nextd").disabled=atEnd;$("#nextd").style.opacity=atEnd?.35:1;$("#prevd").disabled=atStart;$("#prevd").style.opacity=atStart?.35:1;
  const n=doy(d),v=VERSES[n%VERSES.length],a=AFFS[n%AFFS.length];
  $("#wordcard").innerHTML=`${st.word?`<div style="font:italic 400 17px 'Playfair Display',serif;opacity:.88;margin-bottom:8px;color:var(--glow);opacity:1">My word: ${esc(st.word)}</div>`:""}<div class="v">“${esc(v[0])}”</div><div class="ref">${esc(v[1])} (KJV)</div><div class="aff">${esc(a)}</div>`;
  $("#moods").innerHTML=MOODS.map(([m,c])=>`<button class="chip" data-v="${m}"><span class="dot" style="background:${c}"></span>${m}</button>`).join("");
@@ -880,7 +880,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.dataset.pd!=null){c
 document.addEventListener("click",e=>{const t=e.target;
  const c=t.closest("#v-today [data-one] .chip");if(c){const g=c.closest("[data-one]").dataset.one,d=day();d[g]=d[g]==c.dataset.v?"":c.dataset.v;c.parentNode.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==d[g]));save();return}
  const h=t.closest("[data-h]");if(h){const d=day();d.habits=d.habits||{};const n=h.dataset.h;d.habits[n]=!d.habits[n];h.setAttribute("aria-pressed",d.habits[n]);h.textContent=(d.habits[n]?"✓ ":"")+n;save();return}
- if(t.id=="prevd"&&cur>START){cur=addDays(cur,-1);renderToday();return}
+ if(t.id=="prevd"&&cur>OPEN){cur=addDays(cur,-1);renderToday();return}
  if(t.id=="nextd"&&cur<tday()){cur=addDays(cur,1);renderToday();return}
  if(t.id=="gotoday"){cur=tday();renderToday();return}
  if(t.closest("[data-goset]")){go("set");return}});
@@ -922,7 +922,7 @@ document.addEventListener("click",async e=>{const t=e.target;
 
 
 /* calendar */
-function renderCal(){setTimeout(renderMG,0);if(calM<START)calM=new Date(START);if(calM>END)calM=new Date(2027,11,1);const y=calM.getFullYear(),m=calM.getMonth();$("#prevm").disabled=m==0;$("#prevm").style.opacity=m==0?.35:1;$("#nextm").disabled=m==11;$("#nextm").style.opacity=m==11?.35:1;$("#mname").textContent=MONTHS[m];
+function renderCal(){setTimeout(renderMG,0);if(calM<OPEN)calM=new Date(OPEN.getFullYear(),OPEN.getMonth(),1);if(calM>END)calM=new Date(2027,11,1);const y=calM.getFullYear(),m=calM.getMonth();$("#prevm").disabled=m==0;$("#prevm").style.opacity=m==0?.35:1;$("#nextm").disabled=m==11;$("#nextm").style.opacity=m==11?.35:1;$("#mname").textContent=MONTHS[m];
  const ks=Object.keys(st.days).filter(k=>k.startsWith(`${y}-${pad(m+1)}`)&&hasEntry(st.days[k]));$("#msub").textContent=`${y} · ${ks.length} ${ks.length==1?"day":"days"} written`;
  const first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),tk=key(today());
  let h=["M","T","W","T","F","S","S"].map(d=>`<div class="h">${d}</div>`).join("")+"<div></div>".repeat(first);
@@ -948,7 +948,7 @@ function renderJ(){$("#jl").setAttribute("aria-pressed",jMode=="l");$("#jc").set
 document.addEventListener("click",e=>{if(e.target.id=="jl"){jMode="l";renderJ()}if(e.target.id=="jc"){jMode="c";renderJ()}});
 
 /* summaries */
-function summary(from,to){if(from<START)from=new Date(START);if(to>END)to=new Date(END);const ks=[];for(let d=new Date(from);d<=to;d=addDays(d,1))ks.push(key(d));const E=ks.map(k=>st.days[k]).filter(hasEntry);
+function summary(from,to){if(from<OPEN)from=new Date(OPEN);if(to>END)to=new Date(END);const ks=[];for(let d=new Date(from);d<=to;d=addDays(d,1))ks.push(key(d));const E=ks.map(k=>st.days[k]).filter(hasEntry);
  const moods=E.map(e=>MOODV[e.mood]).filter(Boolean);const avg=moods.length?moods.reduce((a,b)=>a+b,0)/moods.length:0;
  let hDone=0,hAll=0;E.forEach(e=>{st.habits.forEach(h=>{hAll++;if(e.habits&&e.habits[h])hDone++})});
  const top=E.reduce((s,e)=>s+((e.prio||[]).filter(p=>p&&p.d).length),0);
@@ -961,7 +961,7 @@ const WQ=[["best","The best moment of my week"],["drain","What drained me this w
 const MQ=[["win","My biggest win this month"],["hard","The hardest moment, and how I handled it"],["lesson","The lesson I'm taking into next month"],["word","Did I live my word this month? How?"],["stop","What I will stop doing"],["start","What I will start doing"],["intent","My intention for next month"]];
 function renderRev(){$("#revpre").innerHTML=live()?"":`<div class="card" style="margin-top:14px"><h2>Your reviews open in 2027</h2><p class="lead" style="margin:0">Every Sunday, look back on your week. At the end of each month, score your five areas and see how far you've come. Your first weekly review is on Sunday 3 January 2027.</p></div>`;$("#revmain").hidden=!live();if(!live())return;$("#rw").setAttribute("aria-pressed",rMode=="w");$("#rm").setAttribute("aria-pressed",rMode=="m");
  if(rMode=="w"){const m=monday(rDate),s=addDays(m,6),k=key(m),r=st.weeks[k]||{};$("#rname").textContent=`Week of ${m.getDate()} ${MONTHS[m.getMonth()].slice(0,3)}`;$("#rsub").textContent=`${m.getDate()} ${MONTHS[m.getMonth()]} to ${s.getDate()} ${MONTHS[s.getMonth()]} ${s.getFullYear()}`;
-  const nxt=addDays(m,7)>tday();$("#prevr").disabled=m<=START;$("#prevr").style.opacity=m<=START?.35:1;$("#nextr").disabled=nxt;$("#nextr").style.opacity=nxt?.35:1;
+  const nxt=addDays(m,7)>tday();$("#prevr").disabled=m<=OPEN;$("#prevr").style.opacity=m<=OPEN?.35:1;$("#nextr").disabled=nxt;$("#nextr").style.opacity=nxt?.35:1;
   $("#review").innerHTML=`<div class="card"><h2>Your week in numbers</h2><p class="lead">Filled in from your daily pages.</p>${sumHtml(summary(m,s>today()?today():s))}</div>
   <div class="card"><h2>Look back</h2>${WQ.map(([f,q])=>`<div class="lab">${q}</div><textarea data-r="${f}">${esc(r[f]||"")}</textarea>`).join("")}</div>
   <div class="card"><h2>Your five areas this week</h2><p class="lead">How did each one go? 1 is poor, 5 is great.</p>${AREAS.map((a,i)=>`<div class="lab">${a}</div><div class="chips" data-ra="a${i}">${[1,2,3,4,5].map(n=>`<button class="chip" data-v="${n}" aria-pressed="${r["a"+i]==n}">${n}</button>`).join("")}</div>`).join("")}</div>
@@ -982,7 +982,7 @@ document.addEventListener("click",e=>{const t=e.target;const c=t.closest("[data-
 function streak(){if(!st.streakStart)return 0;const s0=st.streakStart;let n=0,d=today();if(!hasEntry(st.days[key(d)]))d=addDays(d,-1);while(key(d)>=s0&&hasEntry(st.days[key(d)])){n++;d=addDays(d,-1)}return n}
 function best(){if(!st.streakStart)return 0;const ks=Object.keys(st.days).filter(k=>k>=st.streakStart&&hasEntry(st.days[k])).sort();let b=0,c=0,prev=null;ks.forEach(k=>{const d=fromKey(k);c=prev&&key(addDays(prev,1))==k?c+1:1;b=Math.max(b,c);prev=d});return b}
 function renderIns(){if(!live()){$("#insights").innerHTML=`<div class="card" style="margin-top:14px"><h2>Your insights start on 1 January</h2><p class="lead" style="margin:0">Once you start writing, this page shows your streak, your mood pattern, your habits and your money for 2027.</p></div>`;return}
- const total=Object.values(st.days).filter(hasEntry).length,s=streak();const t=tday(),N=Math.min(30,Math.round((t-START)/864e5)+1),from=addDays(t,-(N-1)),S=summary(from,t);
+ const total=Object.values(st.days).filter(hasEntry).length,s=streak();const t=tday(),N=Math.min(30,Math.round((t-OPEN)/864e5)+1),from=addDays(t,-(N-1)),S=summary(from,t);
  const pts=[];for(let i=0;i<N;i++){const e=st.days[key(addDays(from,i))];pts.push(e&&MOODV[e.mood]||null)}
  const W=600,H=170,px=i=>20+i*(W-40)/Math.max(N-1,1),py=v=>H-20-(v-1)*(H-40)/4;let path="",dots="";pts.forEach((v,i)=>{if(v){path+=(path&&pts[i-1]?"L":"M")+px(i)+","+py(v);dots+=`<circle cx="${px(i)}" cy="${py(v)}" r="6" fill="${MOODS[5-v][1]}"/>`}});
  const hb=st.habits.map(h=>{let d=0,n=0;for(let i=0;i<N;i++){const e=st.days[key(addDays(from,i))];if(hasEntry(e)){n++;if(e.habits&&e.habits[h])d++}}return[h,n?Math.round(d/n*100):0]});
@@ -1036,7 +1036,7 @@ function renderTodo(){$("#tdd").setAttribute("aria-pressed",tMode=="d");$("#tdw"
  $("#todopre").innerHTML=live()?"":`<div class="card" style="margin-top:14px"><h2>Your planner opens on 1 January</h2><p class="lead" style="margin:0">Plan each day and each week, tick things off, and turn your list into your phone wallpaper.</p></div>`;$("#todomain").hidden=!live();
  $("#v-todo .datebar").hidden=!live();if(!live())return;
  const[a,b]=tTitle();$("#tname").textContent=a;$("#tsub").textContent=b;
- const atS=tMode=="d"?cur<=START:monday(cur)<=START,atE=tMode=="d"?key(cur)==key(tday()):addDays(monday(cur),7)>tday();
+ const atS=tMode=="d"?cur<=OPEN:monday(cur)<=OPEN,atE=tMode=="d"?key(cur)==key(tday()):addDays(monday(cur),7)>tday();
  $("#prevt").disabled=atS;$("#prevt").style.opacity=atS?.35:1;$("#nextt").disabled=atE;$("#nextt").style.opacity=atE?.35:1;
  const o=tObj(false),pr=o.prio||[{},{},{}];
  $("#topcard h2").textContent=tMode=="d"?"Your top 3":"Your top 3 this week";$("#topcard .lead").textContent=tMode=="d"?"The three things that matter most today. Do these first.":"The three things that will make this week a win.";
@@ -1055,7 +1055,7 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.id=="tdd"){tMode="d";renderTodo();return}if(t.id=="tdw"){tMode="w";renderTodo();return}
  if(t.id=="addt"){const o=tObj(true);o.todos=o.todos||[];o.todos.push({t:"",d:false});save(false);renderTodo();$(`[data-tdt="${o.todos.length-1}"]`).focus();return}
  if(t.dataset.tdx!=null){tObj(true).todos.splice(+t.dataset.tdx,1);save();renderTodo();return}
- if(t.id=="prevt"&&!t.disabled){cur=tMode=="d"?addDays(cur,-1):addDays(cur,-7);if(cur<START)cur=new Date(START);renderTodo();return}
+ if(t.id=="prevt"&&!t.disabled){cur=tMode=="d"?addDays(cur,-1):addDays(cur,-7);if(cur<OPEN)cur=new Date(OPEN);renderTodo();return}
  if(t.id=="nextt"&&!t.disabled){cur=tMode=="d"?addDays(cur,1):addDays(cur,7);if(cur>tday())cur=tday();renderTodo();return}
  const w=t.closest("[data-wps]");if(w){st.wps=w.dataset.wps;save(false);$$("[data-wps]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.wps==st.wps));drawWall();return}
  if(t.id=="wpdl"){const c=document.createElement("canvas");drawWall(c);c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`To-do-wallpaper-${tMode=="d"?key(cur):"week-"+wk()}.png`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)},"image/png");return}});
@@ -1385,18 +1385,18 @@ document.addEventListener("click",async e=>{const id=e.target.id;
 const wrote=k=>hasEntry(st.days[k])||!!(st.days[k]&&st.days[k].media);
 function renderRev(){const el=$("#review");
  if(!live()){el.innerHTML=`<div class="card" style="margin-top:14px"><h2>Showing up starts on 1 January</h2><p class="lead" style="margin:0">Every day you write, this page fills up, so you can see how often you show up for yourself in 2027.</p></div>`;return}
- const t=today(),daysSo=Math.round((t-START)/864e5)+1;let yN=0;for(let i=0;i<daysSo;i++)if(wrote(key(addDays(START,i))))yN++;const yp=Math.round(yN/daysSo*100);
- const m0=new Date(t.getFullYear(),t.getMonth(),1),mD=t.getDate();let mN=0;for(let i=0;i<mD;i++)if(wrote(key(addDays(m0,i))))mN++;const mp=Math.round(mN/mD*100);
+ const t=today(),daysSo=Math.max(0,Math.round((t-START)/864e5)+1);let yN=0;for(let i=0;i<daysSo;i++)if(wrote(key(addDays(START,i))))yN++;const yp=daysSo?Math.round(yN/daysSo*100):0;
+ let m0=new Date(t.getFullYear(),t.getMonth(),1);if(m0<OPEN)m0=new Date(OPEN);const mD=Math.round((t-m0)/864e5)+1;let mN=0;for(let i=0;i<mD;i++)if(wrote(key(addDays(m0,i))))mN++;const mp=Math.round(mN/mD*100);
  const mon=monday(t);let wk="",wN=0;for(let i=0;i<7;i++){const d=addDays(mon,i),ok=wrote(key(d));if(ok)wN++;wk+=`<span><i class="${ok?"w":""}" style="${d>t?"opacity:.35":""}">${ok?"✓":""}</i>${"MTWTFSS"[i]}</span>`}
  let yr="";for(let d=new Date(START);d<=END;d=addDays(d,1)){const k=key(d);yr+=`<i class="${wrote(k)?"w":""} ${k==key(t)?"t":""} ${d>t?"f":""}" title="${d.getDate()} ${MONTHS[d.getMonth()]}"></i>`}
  const msg=yp>=80?"You keep showing up. This is who you are now.":yp>=50?"More days than not. Keep the rhythm going.":yp>=20?"Every day you write counts. Let's build on it.":"Today is a good day to show up again.";
  el.innerHTML=`<div class="card" style="margin-top:14px"><h2>How much you've shown up</h2><p class="lead">${msg}</p>
- <div class="row" style="justify-content:space-between"><b>2027 so far</b><b>${yN} of ${daysSo} days</b></div><div class="sbar"><em style="width:${yp}%"></em></div>
- <div class="row" style="justify-content:space-between;margin-top:16px"><b>${MONTHS[t.getMonth()]}</b><b>${mN} of ${mD} days</b></div><div class="sbar"><em style="width:${mp}%"></em></div>
+ <div class="row" style="justify-content:space-between"><b>2027 so far</b><b>${daysSo?yN+" of "+daysSo+" days":"Starts 1 January"}</b></div><div class="sbar"><em style="width:${yp}%"></em></div>
+ <div class="row" style="justify-content:space-between;margin-top:16px"><b>${MONTHS[t.getMonth()]}</b><b>${mN} of ${mD} ${mD==1?"day":"days"}</b></div><div class="sbar"><em style="width:${mp}%"></em></div>
  <div class="row" style="justify-content:space-between;margin-top:16px"><b>This week</b><b>${wN} of 7</b></div><div class="wkd">${wk}</div></div>
- <div class="card ycd"><h2>2027 countdown</h2><div class="cdn">Week ${wkNo()}</div><p class="wsub">of 52 · ${52-wkNo()} ${52-wkNo()==1?"week":"weeks"} to go</p><p class="lead">Every dot is a week of 2027. The filled ones are the weeks you showed up. The empty ones ahead are still yours.</p><div class="yr wk52">${wkDots()}</div></div>`}
+ <div class="card ycd"><h2>2027 countdown</h2><div class="cdn">Week ${wkNo()}</div><p class="wsub">of 52 · ${today()<START?"starts 1 January":(52-wkNo())+" "+(52-wkNo()==1?"week":"weeks")+" to go"}</p><p class="lead">Every dot is a week of 2027. The filled ones are the weeks you showed up. The empty ones ahead are still yours.</p><div class="yr wk52">${wkDots()}</div></div>`}
 /* insights: who you've been this week */
-function persona(){const t=today();let from=addDays(t,-6);if(from<START)from=new Date(START);const E=[];for(let d=new Date(from);d<=t;d=addDays(d,1)){const e=st.days[key(d)];if(hasEntry(e))E.push(e)}if(E.length<2)return null;
+function persona(){const t=today();let from=addDays(t,-6);if(from<OPEN)from=new Date(OPEN);const E=[];for(let d=new Date(from);d<=t;d=addDays(d,1)){const e=st.days[key(d)];if(hasEntry(e))E.push(e)}if(E.length<2)return null;
  const txt=E.map(e=>[e.feel,e.gfree,e.g0,e.g1,e.g2,e.pray,e.answer,e.tweet,e.ifree,e.i0,e.i1,e.i2,...(e.notes||[]).map(n=>n.b)].filter(Boolean).join(" ")).join(" "),words=txt.split(/\s+/).filter(Boolean).length;
  const mv=E.map(e=>MOODV[e.mood]).filter(Boolean),avg=mv.length?mv.reduce((a,b)=>a+b,0)/mv.length:0,en=E.map(e=>+e.energy).filter(Boolean),ea=en.length?en.reduce((a,b)=>a+b,0)/en.length:0;
  const grat=E.filter(e=>e.gfree||e.g0).length,pray=E.filter(e=>e.pray).length,imp=E.filter(e=>e.ifree||e.i0).length,deep=E.filter(e=>(e.notes||[]).some(n=>(n.b||"").length>200)||(e.answer||"").length>150).length;
@@ -1436,16 +1436,16 @@ function goalsHtml(){const G=st.goals||[{},{},{}],N=st.nevers||[],done=G.filter(
  <div class="card never"><h2>3 things you never want to do again</h2><p class="lead">The habits, choices and patterns you're leaving behind this year.</p>${[0,1,2].map(i=>`<input type="text" data-nv="${i}" value="${esc(N[i]||"")}" placeholder="${i+1}. I will never again…" aria-label="Never again ${i+1}">`).join("")}</div>`}
 function renderRev(){const el=$("#review");
  if(!live()){el.innerHTML=goalsHtml()+`<div class="card"><h2>Showing up starts on 1 January</h2><p class="lead" style="margin:0">Every day you write, this page fills up, so you can see how often you show up for yourself in 2027.</p></div>`;$$("#review .grow").forEach(autoGrow);return}
- const t=today(),daysSo=Math.round((t-START)/864e5)+1;let yN=0;for(let i=0;i<daysSo;i++)if(wrote(key(addDays(START,i))))yN++;const yp=Math.round(yN/daysSo*100);
- const m0=new Date(t.getFullYear(),t.getMonth(),1),mD=t.getDate();let mN=0;for(let i=0;i<mD;i++)if(wrote(key(addDays(m0,i))))mN++;const mp=Math.round(mN/mD*100);
+ const t=today(),daysSo=Math.max(0,Math.round((t-START)/864e5)+1);let yN=0;for(let i=0;i<daysSo;i++)if(wrote(key(addDays(START,i))))yN++;const yp=daysSo?Math.round(yN/daysSo*100):0;
+ let m0=new Date(t.getFullYear(),t.getMonth(),1);if(m0<OPEN)m0=new Date(OPEN);const mD=Math.round((t-m0)/864e5)+1;let mN=0;for(let i=0;i<mD;i++)if(wrote(key(addDays(m0,i))))mN++;const mp=Math.round(mN/mD*100);
  const mon=monday(t);let wk="",wN=0;for(let i=0;i<7;i++){const d=addDays(mon,i),ok=wrote(key(d));if(ok)wN++;wk+=`<span><i class="${ok?"w":""}" style="${d>t?"opacity:.35":""}">${ok?"✓":""}</i>${"MTWTFSS"[i]}</span>`}
  let yr="";for(let d=new Date(START);d<=END;d=addDays(d,1)){const k=key(d);yr+=`<i class="${wrote(k)?"w":""} ${k==key(t)?"t":""} ${d>t?"f":""}" title="${d.getDate()} ${MONTHS[d.getMonth()]}"></i>`}
  const msg=yp>=80?"You keep showing up. This is who you are now.":yp>=50?"More days than not. Keep the rhythm going.":yp>=20?"Every day you write counts. Let's build on it.":"Today is a good day to show up again.";
  el.innerHTML=goalsHtml()+`<div class="card"><h2>How much you've shown up</h2><p class="lead">${msg}</p>
- <div class="row" style="justify-content:space-between"><b>2027 so far</b><b>${yN} of ${daysSo} days</b></div><div class="sbar"><em style="width:${yp}%"></em></div>
- <div class="row" style="justify-content:space-between;margin-top:16px"><b>${MONTHS[t.getMonth()]}</b><b>${mN} of ${mD} days</b></div><div class="sbar"><em style="width:${mp}%"></em></div>
+ <div class="row" style="justify-content:space-between"><b>2027 so far</b><b>${daysSo?yN+" of "+daysSo+" days":"Starts 1 January"}</b></div><div class="sbar"><em style="width:${yp}%"></em></div>
+ <div class="row" style="justify-content:space-between;margin-top:16px"><b>${MONTHS[t.getMonth()]}</b><b>${mN} of ${mD} ${mD==1?"day":"days"}</b></div><div class="sbar"><em style="width:${mp}%"></em></div>
  <div class="row" style="justify-content:space-between;margin-top:16px"><b>This week</b><b>${wN} of 7</b></div><div class="wkd">${wk}</div></div>
- <div class="card ycd"><h2>2027 countdown</h2><div class="cdn">Week ${wkNo()}</div><p class="wsub">of 52 · ${52-wkNo()} ${52-wkNo()==1?"week":"weeks"} to go</p><p class="lead">Every dot is a week of 2027. The filled ones are the weeks you showed up. The empty ones ahead are still yours.</p><div class="yr wk52">${wkDots()}</div></div>`;$$("#review .grow").forEach(autoGrow)}
+ <div class="card ycd"><h2>2027 countdown</h2><div class="cdn">Week ${wkNo()}</div><p class="wsub">of 52 · ${today()<START?"starts 1 January":(52-wkNo())+" "+(52-wkNo()==1?"week":"weeks")+" to go"}</p><p class="lead">Every dot is a week of 2027. The filled ones are the weeks you showed up. The empty ones ahead are still yours.</p><div class="yr wk52">${wkDots()}</div></div>`;$$("#review .grow").forEach(autoGrow)}
 const gObj=i=>{st.goals=st.goals||[{},{},{}];st.goals[i]=st.goals[i]||{};return st.goals[i]};
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.gt!=null){gObj(+t.dataset.gt).t=t.value;save()}if(t.dataset.nv!=null){st.nevers=st.nevers||["","",""];st.nevers[+t.dataset.nv]=t.value;save()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.gd==null)return;const g=gObj(+t.dataset.gd);g.d=t.checked;save();t.closest(".goal").classList.toggle("done",t.checked);if(t.checked&&g.t)toast("Goal achieved. So proud of you!");const G=(st.goals||[]).filter(x=>x&&x.t),s=$("#review .gsum");if(s)s.textContent=`${G.filter(x=>x.d).length} of ${G.length} ${G.length==1?"goal":"goals"} achieved`});
@@ -1555,7 +1555,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-goto],[dat
  if(b.id=="hremg"||b.id=="hremi"){const p=(st.days[key(today())]||{}).prio||[],L=p.filter(x=>x&&x.t&&!x.d).map(x=>x.t);if(!L.length){toast("Write your top 3 first.");return}calAdd(b.id=="hremg"?"g":"i","Do my top 3: "+L.join(" · "),"Today's top 3:\n- "+L.join("\n- ")+"\n\nTick them off in your journal: "+JURL,$("#hrt").value,false);return}
  if(b.id=="hmg"||b.id=="hmi"){calAdd(b.id=="hmg"?"g":"i","Set my top 3 and journal","Open your journal, set today's top 3, and take ten minutes for you: "+JURL,$("#hmt").value,true)}});
 
-const wkNo=()=>{const t=today();if(t<START)return 0;return Math.min(52,Math.floor((t-START)/(7*864e5))+1)};
+const wkNo=()=>{const t=today();if(t<START)return 1;return Math.min(52,Math.floor((t-START)/(7*864e5))+1)};
 function wkDots(){const t=today();let g="";for(let w=0;w<52;w++){const s0=addDays(START,w*7),e0=w==51?END:addDays(s0,6);let any=false;for(let d=new Date(s0);d<=e0;d=addDays(d,1))if(wrote(key(d)))any=true;
  g+=`<i class="${any?"w":""} ${t>=s0&&t<=e0?"t":""} ${s0>t?"f":""}" title="Week ${w+1}"></i>`}return g}
 
@@ -1605,7 +1605,7 @@ function homeHtml(){const t=today(),n=(st.user||st.name||"").split(" ")[0],q=NOT
  if(!live()){const d=Math.ceil((START-t)/864e5);return`<div class="card hwel"><small>Welcome${n?", @"+esc(n):""}</small><div class="q">${q}</div><p>${d} ${d==1?"day":"days"} until your 2027 journal begins.</p></div><button class="btn" data-goto="today" style="width:100%">Get ready for 2027</button><p class="hmenu-hint">Tap ☰ at the top left to find everything else.</p>`}
  const wn=wkNo(),w=wrote(key(t));
  return`<div class="card hwel"><small>Welcome back${n?", @"+esc(n):""}</small><div class="q">“${q}”</div><p>${w?"You've written today. Well done.":"Take ten quiet minutes for yourself today."}</p></div>
- <div class="card" style="padding:0"><div class="hwk2"><span>2027</span><b>Week ${wn} of 52</b><span>${52-wn} to go</span></div><div class="hbar"><em style="width:${Math.round(wn/52*100)}%"></em></div></div>
+ <div class="card" style="padding:0"><div class="hwk2"><span>2027</span><b>Week ${wn} of 52</b><span>${today()<START?"Starts 1 Jan":(52-wn)+" to go"}</span></div><div class="hbar"><em style="width:${today()<START?0:Math.round(wn/52*100)}%"></em></div></div>
  <button class="btn" data-goto="today" style="width:100%">${w?"Open today's page":"Write today's page"}</button>
  <p class="hmenu-hint">Tap ☰ at the top left to find everything else.</p>`}
 /* pop-up tour */

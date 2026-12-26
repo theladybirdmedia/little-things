@@ -1360,7 +1360,7 @@ function forgotPin(){if(!ME){toast("Connect to the internet to reset your PIN.")
 
 /* privacy page and reminders */
 document.addEventListener("click",e=>{if(e.target.closest("[data-legal]")){$("#legal").classList.add("on");$("#legal").scrollTop=0}if(e.target.id=="legalx")$("#legal").classList.remove("on")});
-function remDates(){const[h,m]=($("#remt").value||"21:00").split(":").map(Number);const d=new Date(Math.max(Date.now(),START.getTime()));d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);const e=new Date(d.getTime()+10*60e3);const f=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`;return[f(d),f(e)]}
+function remDates(){const[h,m]=($("#remt").value||"21:00").split(":").map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);const e=new Date(d.getTime()+10*60e3);const f=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`;return[f(d),f(e)]}
 const JURL=location.origin&&location.origin.startsWith("http")?location.origin+"/":"https://journal.theladybirdmedia.com/";
 document.addEventListener("click",e=>{const id=e.target.id;if(id!="remios"&&id!="remg")return;const[a,b]=remDates();st.remind=$("#remt").value;save(false);
  const title="Time to journal",desc="The beauty of living is in the little details. Open Little Things: "+JURL;
@@ -1544,7 +1544,7 @@ function todayExtras(){const t=today(),isT=key(cur)==key(t);let h="";if(!isT)ret
  const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),nx=new Date(t.getFullYear(),t.getMonth()+1,1),nk=key(nx).slice(0,7),ck=key(t).slice(0,7),has=k=>((st.mg||{})[k]||[]).some(x=>x&&x.t);
  if(last-t.getDate()<3&&nx<=END&&!has(nk))h+=`<div class="card nudge"><h2>${MONTHS[nx.getMonth()]} is almost here</h2><p class="lead">Before the new month starts, write the 3 things you want to achieve in ${MONTHS[nx.getMonth()]}.</p><button class="btn small" id="mgnext">Set my ${MONTHS[nx.getMonth()]} goals</button></div>`;
  else if(t.getDate()<=5&&!has(ck))h+=`<div class="card nudge"><h2>A new month, a fresh start</h2><p class="lead">What are the 3 things you want to achieve in ${MONTHS[t.getMonth()]}?</p><button class="btn small" id="mgnext">Set my ${MONTHS[t.getMonth()]} goals</button></div>`;
- if(h)$("#reveal").insertAdjacentHTML("beforeend",h)}
+ h="";if(h)$("#reveal").insertAdjacentHTML("beforeend",h)}
 /* letter to December me: schedule it to their own inbox */
 function flMail(web){const L=st.fl=st.fl||{};L.email=($("#flem").value||"").trim();L.day=+$("#flday").value||20;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(L.email)){toast("Add your email address first.");$("#flem").focus();return}
@@ -1585,7 +1585,7 @@ function renderHome(){const el=$("#home");if(!el)return;el.innerHTML=homeHtml()}
 const _go6=go;go=function(v){_go6(v);if(v=="home")renderHome()};
 function start(){applyTheme();hello();renderToday();go("home");$("#splash").classList.remove("on");afterLogin()}
 const tStamp=(d,h,m)=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(h)}${pad(m)}00`;
-function calAdd(how,title,desc,time,daily){const[h,m]=(time||"09:00").split(":").map(Number);let d=new Date();if(d<START)d=new Date(START);
+function calAdd(how,title,desc,time,daily){const[h,m]=(time||"09:00").split(":").map(Number);let d=new Date();
  const now=new Date(),dt=new Date(d);dt.setHours(h,m,0,0);if(daily&&dt<now)d.setDate(d.getDate()+1);
  const a=tStamp(d,h,m),eD=new Date(d);eD.setHours(h,m+15,0,0);const b=tStamp(eD,eD.getHours(),eD.getMinutes()),rr="RRULE:FREQ=DAILY;UNTIL=20271231T235959Z";
  if(how=="g"){window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&details=${encodeURIComponent(desc)}&dates=${a}/${b}${daily?"&recur="+encodeURIComponent(rr):""}`,"_blank");return}
@@ -1857,6 +1857,92 @@ renderMG=function(){const el=$("#mgoals");if(!el)return;const t=today();let h=""
 .yd-r>b{flex:none;width:18px;text-align:right;font:600 11px "Outfit",sans-serif;color:var(--mc)}
 .yd-r div{display:flex;gap:2px;flex-wrap:nowrap;flex:1}.yd-r i{width:6.5px;height:6.5px;border-radius:50%;background:color-mix(in srgb,var(--mc) 13%,#fff);flex:none}
 .yd-r i.w{background:var(--mc)}.yd-r i.f{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc) 25%,transparent)}.yd-r i.t{box-shadow:0 0 0 1.5px var(--ink)}`;document.head.appendChild(c)})();
+
+/* ===== v29: Settings as a grouped list ===== */
+const SI={list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',pal:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-2 2.5-2H18a3 3 0 0 0 3-3c0-4.5-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',up:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',swap:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'};
+const sic=n=>`<svg class="sic" viewBox="0 0 24 24">${SI[n]}</svg>`,schev='<svg class="schev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+let setSub=null;
+const setCards=()=>[...$("#v-set").children].filter(c=>c.classList.contains("card"));
+const cardBy=t=>setCards().find(c=>{const h=c.querySelector("h2");return h&&h.textContent.trim().toLowerCase().startsWith(t)});
+const fmtT=v=>{const[h,m]=(v||"21:00").split(":").map(Number);return`${(h%12)||12}:${pad(m)} ${h<12?"AM":"PM"}`};
+function setMain(){let el=$("#setnew");if(!el){el=document.createElement("div");el.id="setnew";$("#v-set").prepend(el)}
+ const n=(st.user||st.name||"?"),em=ME?ME.email:"Offline right now";
+ if(setSub){setCards().forEach(c=>c.hidden=true);const S=SUBS[setSub];el.innerHTML=`<div class="snav"><button type="button" data-sback>‹ Settings</button><b>${S.t}</b><span></span></div>${S.top?S.top():""}`;
+  S.cards.forEach(t=>{const c=cardBy(t);if(c)c.hidden=false});if(S.after)S.after();return}
+ setCards().forEach(c=>c.hidden=true);
+ el.innerHTML=`<button type="button" class="sprof" data-sub="prof"><span class="sav">${avHtml()}</span><span style="flex:1;min-width:0"><b>@${esc(n)}</b><small>${esc(em)}${ME?" · Synced ✓":""}</small></span>${schev}</button>
+ <div class="ssec"><small>Your journal</small><div class="sgrp">
+ <button type="button" class="srow" data-sub="hab">${sic("list")}<span class="sl">Habits</span><span class="sv">${st.habits.length} ${st.habits.length==1?"habit":"habits"}</span>${schev}</button>
+ <button type="button" class="srow" data-sub="col">${sic("pal")}<span class="sl">Journal colour</span><span class="sv"><i class="ssw"></i>${esc(st.theme||"Burgundy")}</span>${schev}</button>
+ <button type="button" class="srow" data-sub="rem">${sic("bell")}<span class="sl">Daily reminder</span><span class="sv">${fmtT(st.remind)}</span>${schev}</button>
+ <button type="button" class="srow" data-sub="hs">${sic("home")}<span class="sl">Add to home screen</span>${schev}</button></div></div>
+ <div class="ssec"><small>Backup</small><div class="sgrp">
+ <button type="button" class="srow" data-sdo="bk">${sic("dl")}<span class="sl">Download a backup</span>${schev}</button>
+ <button type="button" class="srow" data-sdo="rs">${sic("up")}<span class="sl">Restore from a backup</span>${schev}</button>
+ <button type="button" class="srow" data-sdo="readable">${sic("book")}<span class="sl">Download to read or print</span>${schev}</button></div>
+ <p class="shint">Photos, videos and voice notes aren't in backups. Save the special ones to your gallery too.</p></div>
+ <div class="ssec"><small>Account and privacy</small><div class="sgrp">
+ <button type="button" class="srow" data-sub="pw">${sic("key")}<span class="sl">Change email or password</span>${schev}</button>
+ <button type="button" class="srow" data-sdo="aswitch">${sic("swap")}<span class="sl">Switch account</span>${schev}</button>
+ <button type="button" class="srow" data-sub="pin">${sic("lock")}<span class="sl">PIN lock</span><span class="stog ${st.pin?"on":""}"></span></button>
+ <button type="button" class="srow" data-sdo="legal">${sic("shield")}<span class="sl">Privacy and terms</span>${schev}</button>
+ <button type="button" class="srow" data-sdo="aout">${sic("out")}<span class="sl">Sign out</span>${schev}</button>
+ <button type="button" class="srow sred" data-sdo="del">${sic("trash")}<span class="sl">Delete my account</span></button></div></div>`}
+const SUBS={
+ prof:{t:"Your profile",cards:["about me"],top:()=>{const g=isG(),j=ME&&ME.metadata&&ME.metadata.creationTime?new Date(ME.metadata.creationTime):null;
+  return`<div class="sphoto"><button type="button" class="sav big" data-sdo="photo">${avHtml()}</button><button type="button" class="linkb" data-sdo="photo">Change photo</button></div>
+  <div class="ssec"><small>Your account</small><div class="sgrp">
+  <div class="srow st"><span class="sk">Email</span><span class="sv2">${esc(ME?ME.email:"Offline right now")}</span></div>
+  <div class="srow st"><span class="sk">Signed in with</span><span class="sv2">${ME?(g?"Google":"Email and password"):"–"}</span></div>
+  <div class="srow st"><span class="sk">Sync</span><span class="sv2">${ME?`<span class="sok">✓ Synced${lastSync?" · "+new Date(lastSync).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):""}</span>`:"Offline"}</span></div>
+  ${j?`<div class="srow st"><span class="sk">Joined</span><span class="sv2">${j.getDate()} ${MONTHS[j.getMonth()]} ${j.getFullYear()}</span></div>`:""}</div>
+  <p class="shint">Synced means your writing is saved to your account, so it comes back if you change or lose your phone.</p></div><div class="ssec" style="margin-bottom:6px"><small>About you</small></div>`},
+  after:()=>{const c=cardBy("about me");if(c&&!c.querySelector("[data-s=mantra]"))c.insertAdjacentHTML("beforeend",`<div class="lab">My mantra for 2027</div><input type="text" data-s="mantra" maxlength="120" placeholder="e.g. Small steps, every single day."><div class="lab">My word for 2027</div><input type="text" data-s="word" placeholder="e.g. Overflow">`);c&&c.querySelectorAll("[data-s]").forEach(i=>i.value=st[i.dataset.s]||"")}},
+ hab:{t:"Habits",cards:["your habits"]},col:{t:"Journal colour",cards:["journal colour"]},rem:{t:"Daily reminder",cards:["daily reminder"]},hs:{t:"Add to home screen",cards:["put it on"]},pin:{t:"PIN lock",cards:["privacy lock"]},
+ pw:{t:"Email or password",cards:[],top:()=>{if(!ME)return`<p class="shint" style="margin:10px 20px">Connect to the internet to change your email or password.</p>`;
+  if(isG())return`<div class="ssec"><div class="sgrp"><div class="srow st" style="display:block">You sign in with Google, so your email and password are managed by your Google account.</div></div></div>`;
+  return`<div class="ssec"><div class="sgrp"><button type="button" class="srow" data-sdo="achpw">${sic("key")}<span class="sl">Change my password</span>${schev}</button><button type="button" class="srow" data-sdo="areset">${sic("key")}<span class="sl">Reset my password by email</span>${schev}</button><button type="button" class="srow" data-sdo="achem">${sic("swap")}<span class="sl">Change my email</span>${schev}</button></div>
+  <p class="shint">Forgot your password? Reset it by email, then use the recovery code you saved when you signed up to open your old entries. <button type="button" class="linkb" data-sdo="anewrc">Make a new recovery code</button></p></div>`}}};
+function delStep(n){let m=$("#sdel");if(!m){m=document.createElement("div");m.id="sdel";m.className="sdim";document.body.appendChild(m)}
+ m.innerHTML=n==1?`<div class="smo"><div class="swi">!</div><h2>Delete your account?</h2><p>This can't be undone. If you delete your account:</p><ul><li>Every journal entry, goal and letter is gone for good</li><li>Your photos, videos and voice notes on this phone are removed</li><li>You can't get any of it back, even by signing up again</li></ul><button type="button" class="btn" style="width:100%" data-sdx>Keep my journal</button><button type="button" class="btn ghost" style="width:100%;margin-top:8px" data-sdo="bk">Download a backup first</button><button type="button" class="linkb sredt" data-sdel2>Continue to delete</button></div>`
+ :`<div class="smo"><div class="swi">!</div><h2>Are you completely sure?</h2><p>To confirm, type <b>DELETE</b> below. This is your last chance to change your mind.</p><input type="text" id="sdeli" autocomplete="off" autocapitalize="characters" placeholder="Type DELETE" style="text-align:center;letter-spacing:.1em"><button type="button" class="btn sdelb" id="sdelgo" disabled>Delete everything forever</button><button type="button" class="linkb" data-sdx style="display:block;margin:8px auto 0">No, take me back</button></div>`;
+ m.classList.add("on")}
+const _rs29=renderSet;renderSet=function(){_rs29.apply(this,arguments);setMain()};
+const _go29=go;go=function(v){if(v=="set"&&document.body.dataset.v!="set")setSub=null;_go29(v)};
+document.addEventListener("input",e=>{if(e.target.id=="sdeli")$("#sdelgo").disabled=e.target.value.trim().toUpperCase()!="DELETE"});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-sub],[data-sback],[data-sdo],[data-sdx],[data-sdel2],#sdelgo");if(!t)return;
+ if(t.dataset.sub){setSub=t.dataset.sub;renderSet();window.scrollTo(0,0);return}
+ if(t.hasAttribute("data-sback")){setSub=null;renderSet();window.scrollTo(0,0);return}
+ if(t.hasAttribute("data-sdx")){$("#sdel").classList.remove("on");return}
+ if(t.hasAttribute("data-sdel2")){delStep(2);setTimeout(()=>$("#sdeli").focus(),100);return}
+ if(t.id=="sdelgo"){$("#sdel").classList.remove("on");const b=$("#adel");if(!b){toast("Connect to the internet to delete your account.");return}const c=window.confirm;window.confirm=()=>true;b.click();setTimeout(()=>window.confirm=c,50);return}
+ const d=t.dataset.sdo;
+ if(d=="del"){delStep(1);return}
+ if(d=="photo"){$("#avf").click();return}
+ if(d=="legal"){const l=$("[data-legal]");if(l)l.click();return}
+ const b=$("#"+d);if(b){b.click()}else toast("Connect to the internet to do this.")});
+$("#avf").addEventListener("change",()=>setTimeout(()=>{if(document.body.dataset.v=="set")renderSet()},400));
+(()=>{const c=document.createElement("style");c.textContent=`
+#setnew{margin-top:6px}.sic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;color:var(--ink)}.schev{width:16px;height:16px;fill:none;stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:2;flex:none}
+.sprof{display:flex;align-items:center;gap:14px;width:100%;margin:8px 0 18px;padding:14px;border:0;border-radius:18px;background:rgb(255 255 255/.72);text-align:left;cursor:pointer;color:var(--ink)}
+.sav{width:56px;height:56px;border-radius:50%;background:var(--pc);color:#fff;display:flex;align-items:center;justify-content:center;font:600 22px "Outfit",sans-serif;overflow:hidden;flex:none;border:0;padding:0}.sav img{width:100%;height:100%;object-fit:cover}
+.sprof b{display:block;font:600 18px "Playfair Display",serif}.sprof small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ssec{margin:0 0 18px}.ssec>small{display:block;font:600 11px "Outfit",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 6px 6px}
+.sgrp{background:rgb(255 255 255/.72);border-radius:16px;overflow:hidden}
+.srow{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent);background:none;font:400 16px "Outfit",sans-serif;color:var(--ink);text-align:left;cursor:pointer}.srow:last-child{border-bottom:0}
+.srow .sl{flex:1}.srow .sv{color:var(--mute);font-size:14px;display:flex;align-items:center;gap:6px}.ssw{width:14px;height:14px;border-radius:50%;background:var(--pc);display:inline-block}
+.sred,.sred .sic{color:#b3261e}.stog{width:44px;height:26px;border-radius:99px;background:color-mix(in srgb,var(--ink) 18%,#fff);position:relative;flex:none;transition:background .2s}.stog:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgb(0 0 0/.2)}.stog.on{background:var(--pc)}.stog.on:after{left:21px}
+.srow.st{cursor:default}.sk{width:110px;flex:none;color:var(--mute);font-size:14px}.sv2{flex:1;min-width:0;overflow-wrap:anywhere}.sok{font-size:13px;color:#2f7a4f;background:#e4f3ea;padding:3px 9px;border-radius:99px}
+.shint{font-size:12.5px;color:var(--mute);margin:6px 8px 0}
+.snav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}.snav button{border:0;background:none;font:500 15px "Outfit",sans-serif;color:var(--pc);cursor:pointer;padding:6px 0}.snav b{font:600 18px "Playfair Display",serif}.snav span{width:70px}
+.sphoto{text-align:center;margin:4px 0 20px}.sav.big{width:96px;height:96px;font-size:38px;margin:0 auto 8px;box-shadow:0 0 0 4px rgb(255 255 255/.8);cursor:pointer}
+.sdim{position:fixed;inset:0;z-index:90;background:rgb(20 6 14/.5);display:none;align-items:center;justify-content:center;padding:22px}.sdim.on{display:flex}
+.smo{background:var(--d1,#fff8f5);border-radius:24px;padding:22px 20px;width:100%;max-width:420px}.swi{width:52px;height:52px;border-radius:50%;background:#fde6e3;color:#b3261e;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font:700 26px "Outfit",sans-serif}
+.smo h2{text-align:center;margin:0 0 6px}.smo p{font-size:14.5px;color:var(--mute);text-align:center;margin:0 0 12px}.smo ul{margin:0 0 16px;padding-left:20px;font-size:14px}.smo li{margin:4px 0}
+.sredt{display:block;margin:14px auto 0;color:#b3261e!important}.sdelb{width:100%;margin-top:12px;background:#b3261e!important;color:#fff!important}.sdelb:disabled{opacity:.45}`;document.head.appendChild(c)})();
 
 boot();
 </script>

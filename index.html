@@ -1159,7 +1159,7 @@ document.addEventListener("click",async e=>{const id=e.target.id;
  if(id=="anewrc"){if(!DEK)return;if(!confirm("Make a new recovery code? Your old code will stop working."))return;try{const rc=await newRc();showRc(rc,false)}catch(err){toast(aerr(err))}}});
 
 /* accounts and sync (Firebase) */
-const FBCFG={apiKey:"AIzaSyBbb9Z48igxfcpvzjPYOUbnwPjBDmvwgcE",authDomain:"my-2027-journal.firebaseapp.com",projectId:"my-2027-journal",storageBucket:"my-2027-journal.firebasestorage.app",messagingSenderId:"320137603128",appId:"1:320137603128:web:598174bb2ffd2f58141ecd"};
+const FBCFG={apiKey:"AIzaSyBbb9Z48igxfcpvzjPYOUbnwPjBDmvwgcE",authDomain:"journal.theladybirdmedia.com",projectId:"my-2027-journal",storageBucket:"my-2027-journal.firebasestorage.app",messagingSenderId:"320137603128",appId:"1:320137603128:web:598174bb2ffd2f58141ecd"};
 const FBV="10.12.2";
 let FB=null,ME=null,authMode="up",reauthThen=null,syncT=null,syncing=false,lastSync=0;
 const SKEY="rby-journal-sync";let pushed={};try{pushed=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){pushed={}}
@@ -1187,7 +1187,7 @@ const RKEY="rby-journal-accts";
 function recentAccts(){try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return[]}}
 function rememberAcct(em){const L=[em,...recentAccts().filter(x=>x!=em)].slice(0,5);localStorage.setItem(RKEY,JSON.stringify(L))}
 function authHide(){$("#auth").classList.remove("on")}
-async function authGo(){const b=$("#ago"),em=$("#aem").value.trim(),pw=$("#apw").value;$("#aerr").textContent="";$("#aok").textContent="";
+async function authGo(){const b=$("#ago"),em=$("#aem").value.trim()||(ME&&ME.email)||"",pw=$("#apw").value;$("#aerr").textContent="";$("#aok").textContent="";
  if(authMode!="reauth"&&!em){$("#aerr").textContent="Type your email address.";return}
  if((authMode=="up")&&pw.length<8){$("#aerr").textContent="Use at least 8 characters for your password.";return}
  b.disabled=true;const old=b.textContent;b.textContent="Please wait…";

@@ -2125,6 +2125,74 @@ document.addEventListener("click",async e=>{const t=e.target;
 .ndch{display:flex;flex-direction:column;gap:8px}.ndch button{all:unset;box-sizing:border-box;cursor:pointer;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--pc) 9%,#fff);border:1px solid color-mix(in srgb,var(--pc) 22%,transparent)}
 .ndch b{display:block;font:600 16px "Outfit";color:var(--ink)}.ndch span{font:400 13.5px "Outfit";color:var(--mute)}`;document.head.appendChild(c)})();
 
+/* ===== v34: one note at a time, smaller note rows, calmer voice, punctuation ===== */
+const QW=/^(what|why|how|when|where|who|which|is|are|am|do|does|did|can|could|would|should|will|have|has|was|were|isn't|aren't|don't|didn't)\b/i;
+function punct(raw,before){let s=" "+raw.trim()+" ";
+ s=s.replace(/\s+(comma)\s+/gi,", ").replace(/\s+(full stop|period)\s+/gi,". ").replace(/\s+question mark\s+/gi,"? ").replace(/\s+exclamation (mark|point)\s+/gi,"! ").replace(/\s+new (line|paragraph)\s+/gi,"\n");
+ s=s.replace(/\s+([,.?!])/g,"$1").replace(/\bi\b/g,"I").replace(/\bi'(m|ll|ve|d)\b/gi,"I'$1").trim();if(!s)return"";
+ const startNew=!before.trim()||/[.?!]\s*$/.test(before)||/\n\s*$/.test(before);
+ s=s.replace(/(^|[.?!]\s+|\n)([a-z])/g,(m,a,b)=>a+b.toUpperCase());if(startNew)s=s[0].toUpperCase()+s.slice(1);
+ if(!/[.?!,]$/.test(s)){const last=s.split(/[.?!\n]\s*/).pop();s+=QW.test(last.trim())?"?":"."}
+ return s}
+function nMicLabel(b,id){if(!b)return;const on=nRec&&nRec.id==id,row=b.closest(".nvrow");if(row)row.classList.toggle("nrec",!!on);
+ b.classList.toggle("on",!!on);
+ b.innerHTML=on?`<span class="nwave"><i></i><i></i><i></i><i></i><i></i></span><span class="nvlab">${nRec.kind=="t"?"Listening… tap to stop":`Recording <span class="nvt">0:00</span> · tap to stop`}</span>`:`<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Speak instead`}
+const _rn34=renderNotes;renderNotes=function(){_rn34();const o=document.querySelector("#notes .note.open");document.body.classList.toggle("nfocus",!!o);if(!o)return;
+ const nh=o.querySelector(".nh"),tm=o.querySelector(".nm");if(nh){nh.innerHTML=`<span class="nback">‹ My notes</span><span class="nm">${tm?tm.firstChild.textContent:""}</span>`}
+ const r=o.querySelector(".nvrow"),sp=o.querySelector(".nspin");if(r&&sp){const tl=document.createElement("div");tl.className="nbar";o.querySelector(".ntools").before(tl);tl.append(r)}
+ o.scrollTop=0};
+function nStop(){if(!nRec)return;const r=nRec;nRec=null;try{r.kind=="t"?r.sr.stop():r.mr.stop()}catch(e){}clearInterval(r.tm);nMicLabel($(`[data-nmic="${r.id}"]`),r.id);const l=$(`[data-nlive="${r.id}"]`);if(l)l.textContent="";
+ const ta=$(`[data-nb="${r.id}"]`);if(ta&&r.kind=="t"){ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)}}
+function nListen(id){if(!SR){toast("Typing out your voice doesn't work in this browser. Open the journal in Chrome or Safari.");return}
+ const sr=new SR();sr.lang=/^en/i.test(navigator.language||"en")?"en-NG":navigator.language;sr.continuous=true;sr.interimResults=true;nRec={id,kind:"t",sr};nMicLabel($(`[data-nmic="${id}"]`),id);
+ const live=()=>$(`[data-nlive="${id}"]`);
+ sr.onresult=ev=>{let mid="";for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal){const n=noteById(id);if(!n)continue;const b=n.b||"",add=punct(r[0].transcript,b);if(!add)continue;n.b=b+(b&&!/\s$/.test(b)?" ":"")+add;save(false);const ta=$(`[data-nb="${id}"]`);if(ta){ta.value=n.b;autoGrow(ta)}}else mid+=r[0].transcript}
+  const l=live();if(l)l.textContent=mid?mid.trim()+"…":""};
+ sr.onerror=ev=>{if(ev.error=="not-allowed"||ev.error=="service-not-allowed"){toast("Your phone blocked the microphone. Allow it for this site in your browser settings.");nStop()}};
+ sr.onend=()=>{if(nRec&&nRec.sr===sr){try{sr.start()}catch(e){nStop()}}};
+ try{sr.start()}catch(e){nStop()}}
+(()=>{const c=document.createElement("style");c.textContent=`
+#notes{gap:8px}
+.note{border-radius:16px;padding:2px 14px 10px}
+.note .nh{padding:9px 0 0}.note .nt{font-size:16.5px}.note .nm{font-size:11.5px}
+.note .np{font-size:13.5px;margin-top:1px}
+.newnote{padding:12px;border-radius:16px;font-size:14px;margin-top:8px}
+body.nfocus #notes>.note:not(.open),body.nfocus #addnote{display:none}
+body.nfocus .fab,body.nfocus #fab{display:none!important}
+.note.open{position:fixed;inset:0;z-index:150;border-radius:0;margin:0;padding:max(14px,env(safe-area-inset-top)) 22px 0;overflow-y:auto;display:flex;flex-direction:column;background:#fffaf7}
+.note.open .nh{justify-content:space-between!important;padding:4px 0 10px;position:sticky;top:0;background:#fffaf7;z-index:2}
+.nback{font:500 15px "Outfit";color:var(--ink)}
+.note.open .ntitle{font-size:24px;border:0!important;margin:4px 0 6px;padding:0}
+.note.open .nspin{align-self:flex-start}
+.note.open .nbody{flex:1;min-height:45vh}
+.note.open .ntools{position:sticky;bottom:0;background:#fffaf7;margin:0 -22px;padding:10px 22px max(14px,env(safe-area-inset-bottom));border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+.nbar{position:sticky;bottom:62px;background:#fffaf7;padding:8px 0 4px;z-index:2}
+.nbar .nvrow{margin:0;flex-direction:column;align-items:stretch;gap:6px}
+.nbar .nmic{justify-content:center;width:100%;padding:12px 16px;border-radius:16px}
+.nbar .nvrow.nrec .nmic{background:var(--ink);color:#fff;animation:none}
+.nlive{text-align:center;font-size:14.5px;min-height:0}.nlive:empty{display:none}
+.nwave{display:inline-flex;align-items:center;gap:3px;height:18px}.nwave i{width:3px;border-radius:2px;background:currentColor;height:6px;animation:nwv 1s ease-in-out infinite}
+.nwave i:nth-child(2){animation-delay:.15s}.nwave i:nth-child(3){animation-delay:.3s}.nwave i:nth-child(4){animation-delay:.45s}.nwave i:nth-child(5){animation-delay:.6s}
+@keyframes nwv{50%{height:18px}}.nvlab{font:500 14px "Outfit"}`;document.head.appendChild(c)})();
+
+/* ===== v35: smaller note rows, smarter punctuation ===== */
+const EXW=/^(wow|thank god|thank you|thank you jesus|praise god|oh my god|omg|yay|finally|amen|congratulations|i can't believe|i cannot believe|what a|how beautiful|so proud|i'm so proud|i am so proud|i did it|we did it|thank god o)\b/i;
+const QW2=/^(what|why|how|when|where|who|whom|whose|which|is|are|am|do|does|did|can|could|would|should|will|shall|have|has|had|was|were|may|might|isn't|aren't|don't|doesn't|didn't|won't|can't|couldn't|wouldn't|shouldn't|haven't|hasn't|wasn't|weren't)\b/i;
+function punct(raw,before){let s=" "+raw.trim().replace(/\s+/g," ")+" ";
+ s=s.replace(/\s+(comma)\s+/gi,", ").replace(/\s+(full stop|period)\s+/gi,". ").replace(/\s+question mark\s+/gi,"? ").replace(/\s+exclamation (mark|point)\s+/gi,"! ").replace(/\s+new (line|paragraph)\s+/gi,"\n");
+ s=s.replace(/ (but|because|although|though|however|so that|which means|except) /gi,(m,w)=>`, ${w.toLowerCase()} `);
+ s=s.replace(/^ (so|well|anyway|honestly|actually|basically|now|okay|ok|yes|no|oh|ah|sha|abeg|please|today|yesterday|tonight|this morning|this evening|later|first|then|finally|also) /i,(m,w)=>` ${w},`.replace(/,$/,", ")).replace(/,\s*,/g,",");
+ s=s.replace(/ (thank you|please) /gi," $1 ");
+ s=s.replace(/\s+([,.?!])/g,"$1").replace(/,+/g,",").replace(/\bi\b/g,"I").replace(/\bi'(m|ll|ve|d)\b/gi,"I'$1").replace(/\b(god|jesus|lord)\b/g,w=>w[0].toUpperCase()+w.slice(1)).trim().replace(/^,\s*/,"");
+ if(!s)return"";
+ const startNew=!before.trim()||/[.?!]\s*$/.test(before)||/\n\s*$/.test(before);
+ s=s.replace(/(^|[.?!]\s+|\n)([a-z])/g,(m,a,b)=>a+b.toUpperCase());if(startNew)s=s[0].toUpperCase()+s.slice(1);
+ if(!/[.?!,]$/.test(s)){const last=s.split(/[.?!\n]\s*/).pop().trim().replace(/^(and|but|so|then|oh|ah|please|abeg)[, ]+/i,"");s+=QW2.test(last)?"?":EXW.test(last)?"!":"."}
+ return s}
+(()=>{const c=document.createElement("style");c.textContent=`
+.note{border-radius:14px;padding:0 12px 8px}.note .nh{padding:7px 0 0}.note .nt{font-size:15px}.note .nm{font-size:11px}.note .np{font-size:12.5px}
+#notes{gap:6px}.newnote{padding:10px;border-radius:14px;font-size:13.5px}`;document.head.appendChild(c)})();
+
 boot();
 </script>
 </body>

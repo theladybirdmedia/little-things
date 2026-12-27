@@ -608,7 +608,7 @@ html:has(body[data-v=today]){background:var(--n2,#1d0a18)}body[data-v=today]{pad
  <div id="pre" hidden>
   <div class="card word" style="text-align:center"><div style="font:italic 400 17px 'Playfair Display',serif;opacity:.88">Your journal opens on 1 January 2027</div><div id="cd" style="font-family:'Playfair Display',serif;font-size:64px;font-weight:700;line-height:1.1;margin-top:8px"></div><div class="aff" style="border:0;margin-top:0;padding-top:0" id="cdl"></div></div>
   <div class="card"><h2>Get ready</h2><p class="lead">Do these now so you're ready on day one.</p>
-   <label class="check"><input type="checkbox" data-ready="goals"><span>Write what you want to achieve in 2027 in My year</span></label>
+   <label class="check"><input type="checkbox" data-ready="goals"><span>Write what you want to achieve in 2027 in My 2027 planner</span></label>
    <label class="check"><input type="checkbox" data-ready="habits"><span>Choose the habits you want to build in 2027</span></label>
    <label class="check"><input type="checkbox" data-ready="pin"><span>Set a PIN so your journal stays private</span></label>
    <label class="check"><input type="checkbox" data-ready="home"><span>Put the journal on your home screen</span></label>
@@ -2225,6 +2225,59 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-ntog]")||e.targ
 window.addEventListener("popstate",()=>{if(nHist){nHist=false;if(nRec)nStop();if(openNote){openNote=null;renderNotes();document.body.classList.remove("nfocus")}}});
 (()=>{const c=document.createElement("style");c.textContent=`.note.open .nh2{all:unset;display:flex;justify-content:space-between;align-items:center;padding:4px 0 10px;position:sticky;top:0;background:#fffaf7;z-index:2}
 .nh2 .nback{all:unset;cursor:pointer;font:500 15px "Outfit";color:var(--ink);padding:6px 10px 6px 0}`;document.head.appendChild(c)})();
+
+/* ===== v38: in-app browser screen, home screen nudge, gallery reminder, merge notes across devices ===== */
+const UA=navigator.userAgent||"",isIOS=/iPhone|iPad|iPod/i.test(UA)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(UA);
+const IAB=/Instagram/i.test(UA)?"Instagram":/FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)?"Facebook":/WhatsApp/i.test(UA)?"WhatsApp":/TikTok|musical_ly|BytedanceWebview/i.test(UA)?"TikTok":/Snapchat/i.test(UA)?"Snapchat":/\bLine\//i.test(UA)?"LINE":/Twitter/i.test(UA)?"X":"";
+const isApp=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function iabShow(){if(!IAB||sessionStorage.getItem("lt-iab-ok"))return;const m=document.createElement("div");m.id="iab";
+ const url=location.href.split("#")[0],host=location.host+location.pathname;
+ m.innerHTML=`<div class="iabb"><div class="iabi">✦</div><h2>Open Little Things in your browser</h2><p>You opened this inside ${IAB}. ${IAB}'s browser blocks Google sign-in and voice typing, and your journal won't stay saved there.</p>
+ ${isAndroid?`<a class="btn iabgo" href="intent://${host}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end">Open in Chrome</a>`:`<ol class="iabs"><li>Tap <b>⋯</b> at the ${IAB=="WhatsApp"?"bottom right":"top right"} of your screen</li><li>Choose <b>Open in browser</b>${IAB=="Instagram"||IAB=="Facebook"?" or <b>Open in external browser</b>":""}</li></ol>`}
+ <button type="button" class="btn ghost iabcp">Copy the link instead</button><button type="button" class="iabno">Continue here anyway</button></div>`;
+ document.body.appendChild(m);
+ m.querySelector(".iabcp").onclick=async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent="Link copied. Paste it in your browser"}catch(x){e.target.textContent=url}};
+ m.querySelector(".iabno").onclick=()=>{sessionStorage.setItem("lt-iab-ok","1");m.remove()}}
+iabShow();
+const HSK="lt-hs-later";
+function hsCard(){if(isApp()||IAB)return"";const later=+localStorage.getItem(HSK)||0;if(Date.now()-later<5*864e5)return"";
+ return`<div class="card hsn" id="hsn"><button type="button" class="hsx" id="hsx" aria-label="Not now">×</button><div class="hsr"><div class="hsic">📲</div><div><h2>Keep your journal safe</h2><p>Put Little Things on your home screen. It opens like an app, and your photos and voice notes are kept safer there.</p></div></div>
+ ${isIOS?`<p class="hsst">Tap <b>Share</b> <svg viewBox="0 0 24 24" class="hsi"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg> at the bottom of your browser, then <b>Add to Home Screen</b>.</p>`:window._bip?`<button type="button" class="btn" id="hsgo" style="width:100%">Add to home screen</button>`:`<p class="hsst">Tap <b>⋮</b> at the top right of your browser, then <b>Add to Home screen</b> or <b>Install app</b>.</p>`}</div>`}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window._bip=e;if(document.body.dataset.v=="home")renderHome()});
+const _rh38=renderHome;renderHome=function(){_rh38();const el=$("#home");if(!el)return;const h=hsCard();if(h){const t=document.createElement("div");t.innerHTML=h;const first=el.querySelector(".card");first?first.after(t.firstElementChild):el.prepend(t.firstElementChild)}};
+document.addEventListener("click",async e=>{if(e.target.closest("#hsx")){localStorage.setItem(HSK,String(Date.now()));const c=$("#hsn");if(c)c.remove();return}
+ if(e.target.closest("#hsgo")&&window._bip){window._bip.prompt();try{await window._bip.userChoice}catch(x){}window._bip=null;renderHome()}});
+const _am38=addMedia;addMedia=async function(type,blob){const ok=await _am38(type,blob);if(ok&&!localStorage.getItem("lt-gal-told")){localStorage.setItem("lt-gal-told","1");setTimeout(()=>nDlg("Saved on this phone",`Your ${type=="photo"?"photos":type=="video"?"videos":"voice notes"} stay on this phone only, so they're private. Save the special ones to your gallery too, in case you ever change phones.`,"Got it"),600)}return ok};
+/* notes from two devices are combined, not replaced */
+document.addEventListener("input",e=>{const id=e.target.dataset&&(e.target.dataset.nb||e.target.dataset.nt);if(!id)return;const n=noteById(id);if(n)n.m=Date.now()},true);
+document.addEventListener("click",e=>{const d=e.target.closest&&e.target.closest("[data-ndel2]");if(d)window._ndelId=d.dataset.ndel2},true);
+const _sv38=save;save=function(show){if(window._ndelId){const dd=day(),id=window._ndelId;if(!(dd.notes||[]).some(x=>x.id==id)){dd.ndel=[...new Set([...(dd.ndel||[]),id])];window._ndelId=null}}return _sv38(show)};
+function mergeNotes(a,b){const gone=new Set([...(a.ndel||[]),...(b.ndel||[])]),map=new Map();
+ for(const n of [...(a.notes||[]),...(b.notes||[])]){if(gone.has(n.id))continue;const o=map.get(n.id);if(!o||(n.m||n.ts||0)>(o.m||o.ts||0))map.set(n.id,n)}
+ return{notes:[...map.values()].sort((x,y)=>(x.ts||0)-(y.ts||0)),ndel:[...gone]}}
+let merging=false;
+async function mergeRemote(){if(!ME||!DEK||merging||!navigator.onLine)return false;merging=true;let changed=false;
+ try{const{F,db}=FB;const tk=key(today());
+  for(const k in st.days){const d=st.days[k];const{u,...rest}=d;if(pushed["d:"+k]===dayHash(rest)&&k!=tk)continue;
+   const sn=await F.getDoc(F.doc(db,"users",ME.uid,"days",k));if(!sn.exists())continue;const raw=sn.data();let r;try{r=raw.e?await decObj(raw.e):raw}catch(x){continue}
+   if(!(r.notes||[]).length&&!(r.ndel||[]).length)continue;const mg=mergeNotes(d,r);
+   if(JSON.stringify(mg.notes)!==JSON.stringify(d.notes||[])||(mg.ndel.length&&JSON.stringify(mg.ndel)!==JSON.stringify(d.ndel||[]))){d.notes=mg.notes;if(mg.ndel.length)d.ndel=mg.ndel;changed=true;if(k==key(cur)&&document.body.dataset.v=="today")renderNotes()}}
+  if(changed)localStorage.setItem(KEY,JSON.stringify(st))}catch(x){}
+ merging=false;return changed}
+const _ps38=push;push=async function(){await mergeRemote();return _ps38()};
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState=="visible"&&ME&&DEK){await mergeRemote();try{await pull()}catch(x){}if(document.body.dataset.v=="today"&&!openNote)renderNotes()}});
+(()=>{const c=document.createElement("style");c.textContent=`
+#iab{position:fixed;inset:0;z-index:500;background:linear-gradient(160deg,#fbeee8,#f6dfe2);display:flex;align-items:center;justify-content:center;padding:24px;color:#3a1720}
+.iabb{max-width:380px;width:100%;text-align:center}.iabi{font-size:30px;color:#7a2236;margin-bottom:6px}
+.iabb h2{font:600 26px/1.2 "Playfair Display",serif;margin:0 0 10px}.iabb p{font:400 15.5px/1.55 "Outfit";margin:0 0 18px;color:#6b4a52}
+.iabs{text-align:left;background:#fff;border-radius:18px;padding:16px 16px 16px 36px;margin:0 0 16px;font:400 16px/1.7 "Outfit"}
+.iabb .btn{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;text-decoration:none;text-align:center}.iabgo{background:#3a1720;color:#fff;display:flex!important;align-items:center;justify-content:center;min-height:52px;padding:0 16px}
+.ndb .ndyes:only-child{background:var(--ink)}
+.iabno{all:unset;cursor:pointer;font:400 14px "Outfit";color:#8a6a72;text-decoration:underline;margin-top:6px;display:inline-block}
+.hsn{position:relative}.hsr{display:flex;gap:12px;align-items:flex-start}.hsic{font-size:26px;line-height:1}.hsn h2{margin:0 0 4px;font-size:19px}.hsn p{margin:0;font-size:14.5px;line-height:1.5;opacity:.85}
+.hsst{margin:12px 0 0!important;padding:10px 12px;border-radius:12px;background:rgb(255 255 255/.5);font-size:14px!important;opacity:1!important}
+.hsi{width:15px;height:15px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hsx{position:absolute;top:8px;right:10px;border:0;background:none;font-size:22px;opacity:.5;cursor:pointer;color:inherit}`;document.head.appendChild(c)})();
 
 boot();
 </script>

@@ -2193,6 +2193,39 @@ function punct(raw,before){let s=" "+raw.trim().replace(/\s+/g," ")+" ";
 .note{border-radius:14px;padding:0 12px 8px}.note .nh{padding:7px 0 0}.note .nt{font-size:15px}.note .nm{font-size:11px}.note .np{font-size:12.5px}
 #notes{gap:6px}.newnote{padding:10px;border-radius:14px;font-size:13.5px}`;document.head.appendChild(c)})();
 
+/* ===== v36: lock reliably when you come back ===== */
+const LOCK_AFTER=60e3,LAKEY="rby-journal-seen";
+let lastAct=Date.now();
+const markSeen=()=>{lastAct=Date.now();try{localStorage.setItem(LAKEY,String(lastAct))}catch(e){}};
+["pointerdown","keydown","touchstart","scroll"].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+function lockIfAway(){if(!st.pin||!lockOpened||!ME)return;const seen=Math.max(lastAct,+localStorage.getItem(LAKEY)||0);if(Date.now()-seen>LOCK_AFTER)showLock()}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")markSeen();else lockIfAway()});
+window.addEventListener("pagehide",markSeen);
+window.addEventListener("blur",markSeen);
+window.addEventListener("focus",lockIfAway);
+window.addEventListener("pageshow",e=>{if(e.persisted)lockIfAway()});
+setInterval(()=>{if(document.visibilityState=="visible"&&lockOpened&&st.pin&&Date.now()-lastAct>5*60e3)showLock()},20e3);
+
+/* ===== v37: notes stay open, sentence splitting for voice ===== */
+const _p37=punct;
+const IV=/^(am|was|will|would|have|had|think|thought|feel|felt|want|wanted|need|needed|did|didn't|don't|can|can't|could|couldn't|just|also|went|got|love|loved|really|still|know|knew|hope|wish|believe|should|must|might|never|always|finally|woke|came|saw|told|said|made|tried|started|spent|met|called|prayed)$/i;
+const QS=/^(what|why|how|when|where|who|can|could|should|would|will|do|does|did|is|are|was|were|have|has)$/i;
+const QN=/^(i|you|we|he|she|it|they|this|that|there|is|are|was|did|do|does|should|can|will|my|your|the|a)$/i;
+const GLUE=/^(because|cause|coz|that|and|but|so|when|if|as|what|where|which|until|before|after|since|how|why|who|than|said|say|think|thought|know|knew|feel|felt|hope|wish|believe|guess|mean|realised|realized|whether|while|though|although|or|even|maybe|then|where|wonder|ask|asked|sure|like)$/i;
+function splitSent(raw){const w=raw.trim().split(/\s+/).filter(Boolean),out=[];let st0=0;
+ for(let i=1;i<w.length;i++){const prev=w[i-1].toLowerCase(),cur=w[i].toLowerCase(),nx=(w[i+1]||"").toLowerCase();if(i-st0<4||GLUE.test(prev))continue;
+  if((cur=="i"||cur=="i'm"||cur=="i've"||cur=="i'll")&&(cur!="i"||IV.test(nx))||(QS.test(cur)&&QN.test(nx)&&w.length-i>=3)){out.push(w.slice(st0,i).join(" "));st0=i}}
+ out.push(w.slice(st0).join(" "));return out.filter(Boolean)}
+punct=function(raw,before){let b=before||"",res="";for(const s of splitSent(raw)){const a=_p37(s,b+res);if(!a)continue;res+=(res?" ":"")+a}return res};
+const _rn37=renderNotes;renderNotes=function(){_rn37();const o=document.querySelector("#notes .note.open");if(!o)return;const nh=o.querySelector(".nh");if(!nh)return;
+ const id=nh.dataset.ntog;const bar=document.createElement("div");bar.className="nh nh2";bar.innerHTML=`<button type="button" class="nback" data-ntog="${id}">‹ My notes</button>${nh.querySelector(".nm")?nh.querySelector(".nm").outerHTML:""}`;nh.replaceWith(bar)};
+let nHist=false;
+const _go37=go;go=function(v){if(openNote){openNote=null;document.body.classList.remove("nfocus")}return _go37(v)};
+document.addEventListener("click",e=>{if(e.target.closest("[data-ntog]")||e.target.closest("#addnote"))setTimeout(()=>{if(openNote&&!nHist){history.pushState({note:1},"");nHist=true}else if(!openNote&&nHist){nHist=false;history.back()}},0)});
+window.addEventListener("popstate",()=>{if(nHist){nHist=false;if(nRec)nStop();if(openNote){openNote=null;renderNotes();document.body.classList.remove("nfocus")}}});
+(()=>{const c=document.createElement("style");c.textContent=`.note.open .nh2{all:unset;display:flex;justify-content:space-between;align-items:center;padding:4px 0 10px;position:sticky;top:0;background:#fffaf7;z-index:2}
+.nh2 .nback{all:unset;cursor:pointer;font:500 15px "Outfit";color:var(--ink);padding:6px 10px 6px 0}`;document.head.appendChild(c)})();
+
 boot();
 </script>
 </body>

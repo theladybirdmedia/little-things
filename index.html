@@ -552,7 +552,7 @@ body[data-v=today] .lfoot i{color:rgb(255 255 255/.8)}
 .wintro .wlast{font:italic 400 16px/1.5 "Playfair Display",serif;margin-bottom:0}
 
 .fab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:45;width:62px;height:62px;border-radius:50%;border:0;background:var(--ink);color:#fff;font:300 38px/1 "Outfit",sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgb(40 10 24/.35);cursor:pointer;transition:transform .15s}
-.fab:active{transform:scale(.92)}body[data-v=today] .fab{display:none}.fab span{margin-top:-4px}
+.fab:active{transform:scale(.92)}body[data-v=today] .fab,body[data-v=jar] .fab{display:none}.fab span{margin-top:-4px}
 body:not([data-v=today]){padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 .jtop{margin-top:14px;text-align:center}.jtop small{font:600 11px "Outfit",sans-serif;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
 .jtop h2{margin:6px 0 4px}.jtop .btn{width:100%;margin-top:6px}.jtop .linkb{margin-top:12px}
@@ -696,6 +696,8 @@ html:has(body[data-v=today]){background:var(--n2,#1d0a18)}body[data-v=today]{pad
 
 <!-- INSIGHTS -->
 <section class="view" id="v-ins"><div id="insights"></div></section>
+
+<section class="view" id="v-jar"><div id="jar"></div></section>
 
 <!-- SETTINGS -->
 <section class="view" id="v-set">
@@ -1943,6 +1945,122 @@ $("#avf").addEventListener("change",()=>setTimeout(()=>{if(document.body.dataset
 .smo{background:var(--d1,#fff8f5);border-radius:24px;padding:22px 20px;width:100%;max-width:420px}.swi{width:52px;height:52px;border-radius:50%;background:#fde6e3;color:#b3261e;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font:700 26px "Outfit",sans-serif}
 .smo h2{text-align:center;margin:0 0 6px}.smo p{font-size:14.5px;color:var(--mute);text-align:center;margin:0 0 12px}.smo ul{margin:0 0 16px;padding-left:20px;font-size:14px}.smo li{margin:4px 0}
 .sredt{display:block;margin:14px auto 0;color:#b3261e!important}.sdelb{width:100%;margin-top:12px;background:#b3261e!important;color:#fff!important}.sdelb:disabled{opacity:.45}`;document.head.appendChild(c)})();
+
+/* ===== v30: reminders that actually land in the phone's calendar ===== */
+function remNext(time){const[h,m]=(time||"21:00").split(":").map(Number);const d=new Date();d.setSeconds(0,0);const dt=new Date(d);dt.setHours(h,m,0,0);if(dt<=d)dt.setDate(dt.getDate()+1);return dt}
+const ymd=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+function remAdd(how,title,desc,time,daily){const dt=remNext(time),hm=`${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+ if(how=="g"){const a=`${ymd(dt)}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`,e=new Date(dt.getTime()+15*60e3),b=`${ymd(e)}T${pad(e.getHours())}${pad(e.getMinutes())}00`;
+  let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(x){}
+  const u=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&details=${encodeURIComponent(desc+"\n\nTip: in Google Calendar, check this event has a notification so your phone reminds you.")}&dates=${a}/${b}${tz?"&ctz="+encodeURIComponent(tz):""}${daily?"&recur="+encodeURIComponent("RRULE:FREQ=DAILY;UNTIL=20271231T235959Z"):""}`;
+  const w=window.open(u,"_blank");if(!w)location.href=u;return}
+ if(location.protocol.startsWith("http")){location.href=`/api/reminder?t=${encodeURIComponent(hm)}&d=${ymd(dt)}&daily=${daily?1:0}&title=${encodeURIComponent(title)}&desc=${encodeURIComponent(desc)}`;return}
+ calAdd("i",title,desc,time,daily)}
+document.addEventListener("change",e=>{if(e.target.id=="remt"){st.remind=e.target.value;save(false)}});
+document.addEventListener("click",e=>{const b=e.target.closest("#remios,#remg,#hmi,#hmg");if(!b)return;e.stopPropagation();e.preventDefault();
+ if(b.id=="remios"||b.id=="remg"){st.remind=$("#remt").value||"21:00";save(false);remAdd(b.id=="remg"?"g":"i","Time to journal ✨","The beauty of living is in the little details. Open Little Things: "+JURL,st.remind,true);
+  toast(b.id=="remg"?"Tap Save in Google Calendar, then check it has a notification.":"Tap Add All when your calendar opens.")}
+ else{const t=($("#hmt")||{}).value||"07:00";st.hmt=t;save(false);remAdd(b.id=="hmg"?"g":"i","Set my top 3 and journal","Open your journal, set today's top 3, and take ten minutes for yourself: "+JURL,t,true)}},true);
+(()=>{const h=[...$$("#v-set .card")].find(c=>/daily reminder/i.test((c.querySelector("h2")||{}).textContent||""));if(!h)return;const p=h.querySelector(".hint");
+ if(p)p.innerHTML="<b>iPhone:</b> open the journal in Safari, tap the button, then tap <b>Add All</b>. Make sure Calendar notifications are on in your iPhone Settings.<br><b>Android:</b> tap Google Calendar, tap <b>Save</b>, then open the event and check it has a notification."})();
+
+/* ===== v31: Gratitude jar ===== */
+st.jar=st.jar||[];
+(()=>{const c=$("#drwl [data-dv='cal']");const b=document.createElement("button");b.dataset.dv="jar";b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 3h8M9 3v3c-2 1-3.5 2.8-3.5 5.5V19a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7.5C18.5 8.8 17 7 15 6V3"/><path d="M9 14h6M10 17h4"/></svg>Gratitude jar';if(c)c.after(b);else $("#drwl").appendChild(b)})();
+let jarAll=false,jarDrop=false;
+function jarSvg(n){let s=11+n;const r=()=>{s=(s*9301+49297)%233280;return s/233280};const k=Math.min(n,48);let papers="";
+ for(let i=0;i<k;i++){const row=Math.floor(i/6),col=i%6,x=58+col*19+(r()*8-4)+(row%2?9:0),y=232-row*15-(r()*5),rot=(r()*60-30).toFixed(0),sh=["--pc","--j1","--j2","--j3"][i%4];
+  papers+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="17" height="11" rx="2" transform="rotate(${rot} ${(x+8).toFixed(1)} ${(y+5).toFixed(1)})" style="fill:var(${sh})" class="${jarDrop&&i==k-1?"jdrop":""}"/>`}
+ return`<svg class="jarsvg" viewBox="0 0 220 280" aria-hidden="true"><defs><clipPath id="jcl"><path d="M50 80 Q40 92 40 112 V238 Q40 258 60 258 H160 Q180 258 180 238 V112 Q180 92 170 80 Z"/></clipPath></defs>
+ <rect x="62" y="22" width="96" height="26" rx="7" class="jlid"/><rect x="58" y="44" width="104" height="10" rx="4" class="jlid2"/>
+ <path d="M66 54 V72 Q66 78 58 82 Q40 92 40 112 V238 Q40 258 60 258 H160 Q180 258 180 238 V112 Q180 92 162 82 Q154 78 154 72 V54 Z" class="jglass"/>
+ <g clip-path="url(#jcl)">${papers}</g>
+ <path d="M56 110 Q56 98 64 92" class="jshine"/><path d="M56 124 V200" class="jshine"/></svg>`}
+function renderJar(){st.jar=st.jar||[];const J=st.jar,n=J.length,el=$("#jar");if(!el)return;
+ el.innerHTML=`<div class="jhead"><h1>Gratitude jar</h1><p class="lead">Whenever something good happens, big or small, drop it in here. Come back on a hard day and pick one out.</p></div>
+ <div class="card jarc">${jarSvg(n)}<p class="jcount">${n?`<b>${n}</b> little ${n==1?"thing":"things"} in your jar`:"Your jar is empty. Add your first little thing."}</p>
+ ${n?`<button type="button" class="btn ghost" id="jpick">Pick one out ✨</button>`:""}<div id="jout"></div></div>
+ <div class="card"><h2>I'm grateful for…</h2><textarea id="jin" rows="3" maxlength="300" placeholder="e.g. The way my sister laughed at dinner tonight."></textarea><button type="button" class="btn" id="jadd" style="width:100%;margin-top:10px">Drop it in the jar</button></div>
+ ${n?`<div class="card"><button type="button" class="jall" id="jall">${jarAll?"Hide":"See"} everything in my jar <span>${jarAll?"⌃":"⌄"}</span></button>${jarAll?`<div class="jlist">${J.slice().reverse().map(x=>{const d=new Date(x.ts);return`<div class="jitem"><div><p>${esc(x.t)}</p><small>${DAYS[d.getDay()].slice(0,3)} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</small></div><button type="button" class="jdel" data-jdel="${x.id}" aria-label="Remove">×</button></div>`}).join("")}</div>`:""}</div>`:""}`;jarDrop=false}
+const _go31=go;go=function(v){_go31(v);if(v=="jar")renderJar()};
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.id=="jadd"){st.jar=st.jar||[];const v=$("#jin").value.trim();if(!v){$("#jin").focus();return}st.jar.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:v,ts:Date.now()});save(false);jarDrop=true;renderJar();toast("Dropped in your jar 💛");return}
+ if(t.id=="jpick"){const J=st.jar||[];if(!J.length)return;const x=J[Math.floor(Math.random()*J.length)],d=new Date(x.ts);$("#jout").innerHTML=`<div class="jnote"><p>“${esc(x.t)}”</p><small>${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</small></div>`;t.textContent="Pick another ✨";return}
+ if(t.closest("#jall")){jarAll=!jarAll;renderJar();return}
+ const dl=t.closest("[data-jdel]");if(dl){if(!confirm("Take this out of your jar?"))return;st.jar=st.jar.filter(x=>x.id!=dl.dataset.jdel);save(false);renderJar()}});
+(()=>{const c=document.createElement("style");c.textContent=`
+#v-jar{--j1:color-mix(in srgb,var(--pc) 55%,#fff);--j2:color-mix(in srgb,var(--pc) 30%,#f6d9a8);--j3:color-mix(in srgb,var(--ink) 70%,var(--pc))}
+.jhead{margin:14px 2px 6px}.jhead h1{margin:0}.jhead .lead{margin:6px 0 0}
+.jarc{text-align:center}.jarsvg{width:190px;height:auto;display:block;margin:4px auto 6px}
+.jglass{fill:rgb(255 255 255/.45);stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:2.5}.jlid{fill:var(--ink)}.jlid2{fill:color-mix(in srgb,var(--ink) 80%,#fff)}.jshine{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.7}
+.jdrop{animation:jdrop .9s cubic-bezier(.3,.6,.4,1)}@keyframes jdrop{0%{transform:translateY(-200px);opacity:0}30%{opacity:1}}
+.jcount{margin:4px 0 12px;color:var(--mute)}.jcount b{font:600 22px "Playfair Display",serif;color:var(--ink)}
+.jnote{margin:14px auto 2px;max-width:320px;background:#fffdf7;border-radius:6px;padding:18px 18px 14px;box-shadow:0 6px 18px rgb(60 20 30/.14);transform:rotate(-1.5deg);animation:jpop .35s ease}
+.jnote p{font:italic 400 19px/1.4 "Playfair Display",serif;margin:0 0 8px;color:var(--ink)}.jnote small{color:var(--mute);font-size:12px;letter-spacing:.04em}@keyframes jpop{from{transform:scale(.85) rotate(-6deg);opacity:0}}
+.jall{display:flex;justify-content:space-between;width:100%;border:0;background:none;font:500 16px "Outfit",sans-serif;color:var(--ink);padding:2px 0;cursor:pointer}
+.jlist{margin-top:10px}.jitem{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.jitem>div{flex:1}.jitem p{margin:0;font-size:15px}.jitem small{color:var(--mute);font-size:12px}
+.jdel{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer;line-height:1;padding:0 4px}`;document.head.appendChild(c)})();
+
+/* ===== v32: Gratitude jar, sealed and dark, shake to pick ===== */
+const JC=['#fff3d6','#f6d27a','#f2c1b6','#e9a7b4','#fbe6c8'];let jarNew=false,jarPickIdx=-1;
+function jarSvg2(n){let s=7,notes="";const r=()=>{s=(s*9301+49297)%233280;return s/233280};
+ for(let i=0;i<Math.min(n,54);i++){const row=Math.floor(i/6),col=i%6,x=96+col*32+(row%2?14:0)+r()*6,y=412-row*22-r()*6,rot=(r()*70-35).toFixed(0);
+  notes+=`<g class="${jarNew&&i==Math.min(n,54)-1?"jnew":""}"><g transform="rotate(${rot} ${(x+14).toFixed(1)} ${(y+8).toFixed(1)})"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="30" height="17" rx="3" fill="${JC[i%5]}"/></g></g>`}
+ return`<svg class="jsv" viewBox="0 0 390 470" aria-hidden="true"><defs><linearGradient id="jgl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+ <clipPath id="jcp"><path d="M100 150 Q78 165 78 195 V410 Q78 442 110 442 H280 Q312 442 312 410 V195 Q312 165 290 150 Z"/></clipPath><radialGradient id="jwm" cx=".5" cy=".85"><stop offset="0" stop-color="#f6d27a" stop-opacity=".22"/><stop offset="1" stop-color="#f6d27a" stop-opacity="0"/></radialGradient></defs>
+ <path d="M118 112 V135 Q118 144 106 150 Q78 165 78 195 V410 Q78 442 110 442 H280 Q312 442 312 410 V195 Q312 165 284 150 Q272 144 272 135 V112 Z" fill="url(#jwm)"/><g clip-path="url(#jcp)">${notes}</g>
+ <path d="M118 112 V135 Q118 144 106 150 Q78 165 78 195 V410 Q78 442 110 442 H280 Q312 442 312 410 V195 Q312 165 284 150 Q272 144 272 135 V112 Z" fill="url(#jgl)" stroke="#f6d27a" stroke-opacity=".6" stroke-width="2.5"/>
+ <path d="M100 200 Q100 178 114 168" stroke="#fff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M100 222 V330" stroke="#fff" stroke-opacity=".18" stroke-width="6" stroke-linecap="round"/>
+ <g class="jlidg"><rect x="108" y="78" width="174" height="38" rx="9" fill="#7a2e3b" stroke="#f6d27a" stroke-opacity=".6" stroke-width="2"/><path d="M116 90 H274 M116 102 H274" stroke="#f6d27a" stroke-opacity=".3" stroke-width="1.5"/></g></svg>`}
+renderJar=function(){st.jar=st.jar||[];const n=st.jar.length,un=n>=30,el=$("#jar");if(!el)return;
+ el.innerHTML=`<h1 class="jh">Gratitude jar</h1><p class="jl">${un?"Your jar is unlocked. It stays closed and keeps filling, and you can pick a moment out anytime.":"Keep dropping in moments. When you've saved 30, you can start picking them out."}</p>
+ <div class="jst" id="jst"><div class="jhalo"></div><div class="jbob" id="jbob">${jarSvg2(n)}</div><div class="jsh"></div></div>
+ <div class="jcnt"><b>${n} ${n==1?"moment":"moments"}</b><span>${un?"and counting":n?(30-n)+" more to unlock your jar":"Drop in your first moment"}</span><span class="jpill">${un?"✨ Unlocked":"🔒 Unlocks at 30"}</span></div>
+ ${un?`<button type="button" class="jpk" id="jpk">Pick a moment ✨</button>`:""}
+ <div class="jin"><h3>Lock in a moment</h3><p>Good news, a little win, something you're thankful for. A moment you always want to remember.</p><textarea id="jtxt" rows="3" placeholder="The way my sister laughed at dinner tonight…"></textarea><button type="button" class="jdb" id="jdb">Drop it in the jar</button></div>`;jarNew=false};
+function jarCelebrate(){let c=$("#jcel");if(!c){c=document.createElement("div");c.id="jcel";document.body.appendChild(c)}
+ c.innerHTML=`<div class="jburst">${Array.from({length:80},(_,i)=>{const a=Math.random()*Math.PI*2,d=120+Math.random()*230;return`<i style="background:${["#f6d27a","#f2a98f","#fff3d6","#e9a7b4","#c98a99"][i%5]};--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d-60).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;animation-delay:${(Math.random()*.25).toFixed(2)}s"></i>`}).join("")}</div>
+ <div class="jcm"><h2>Your jar is unlocked ✨</h2><p>30 moments you chose to keep. Now you can pick one out anytime, and keep filling your jar.</p><button type="button" class="jpk" id="jfirst">Pick my first moment</button></div>`;c.className="on";$("#jst")&&$("#jst").classList.add("glow")}
+function jarPick(){const J=st.jar||[];if(J.length<30)return;let i;do{i=Math.floor(Math.random()*J.length)}while(J.length>1&&i==jarPickIdx);jarPickIdx=i;const x=J[i],d=new Date(x.ts);
+ const b=$("#jbob");if(b){b.classList.remove("jshake");void b.offsetWidth;b.classList.add("jshake")}if(navigator.vibrate)navigator.vibrate([30,40,30]);
+ let o=$("#jpo");if(!o){o=document.createElement("div");o.id="jpo";document.body.appendChild(o)}o.className="";o.innerHTML="";
+ setTimeout(()=>{$("#jst")&&$("#jst").classList.add("hop");o.className="on";o.innerHTML=`<div class="jfly"></div>`},650);
+ setTimeout(()=>{$("#jst")&&$("#jst").classList.remove("hop");o.innerHTML=`<div class="jcard"><small>From your jar</small><p>“${esc(x.t)}”</p><em>${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</em></div><div class="jpb"><button type="button" class="jpk" id="jagain">Shake again ✨</button><button type="button" class="jbk" id="jback">Back to my jar</button></div>`},1400)}
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.id=="jdb"){const v=($("#jtxt").value||"").trim();if(!v){$("#jtxt").focus();return}st.jar=st.jar||[];const was=st.jar.length;st.jar.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:v,ts:Date.now()});save(false);jarNew=true;renderJar();
+  if(was<30&&st.jar.length>=30&&!st.jarCel){st.jarCel=1;save(false);setTimeout(jarCelebrate,900)}else toast("Dropped in your jar 💛");return}
+ if(t.id=="jpk"||t.id=="jagain"){jarPick();return}
+ if(t.id=="jfirst"){$("#jcel").className="";$("#jst")&&$("#jst").classList.remove("glow");renderJar();setTimeout(jarPick,300);return}
+ if(t.id=="jback"||t.id=="jpo"){$("#jpo").className="";$("#jpo").innerHTML="";return}},true);
+let jLastShake=0;window.addEventListener("devicemotion",e=>{if(document.body.dataset.v!="jar"||(st.jar||[]).length<30)return;const a=e.accelerationIncludingGravity;if(!a)return;const f=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0);if(f>32&&Date.now()-jLastShake>2500){jLastShake=Date.now();jarPick()}});
+(()=>{const c=document.createElement("style");c.textContent=`
+body[data-v=jar]{background:radial-gradient(120% 70% at 50% 25%,#4a1a35,#1d0a18 70%) fixed!important;color:#fff4ee}
+body[data-v=jar] header,body[data-v=jar] .top,body[data-v=jar] #hello,body[data-v=jar] .hdr{color:#fff4ee}
+body[data-v=jar] .foot,body[data-v=jar] footer{color:rgb(255 244 238/.6)}
+#v-jar .jh{font:600 32px/1.1 "Playfair Display",serif;margin:10px 2px 6px;color:#fff4ee}#v-jar .jl{margin:0 2px 4px;color:rgb(255 244 238/.72);font-size:15px}
+.jst{position:relative;height:300px;display:flex;justify-content:center}.jhalo{position:absolute;top:30px;left:50%;width:300px;height:300px;margin-left:-150px;border-radius:50%;background:radial-gradient(circle,rgb(246 210 122/.4),transparent 65%);opacity:0;transition:opacity .6s;pointer-events:none}.jst.glow .jhalo{opacity:1}
+.jbob{animation:jbob 3.2s ease-in-out infinite;transform-origin:50% 90%}.jbob.jshake{animation:jshake .9s ease-in-out}.jsv{width:250px;height:300px;display:block}
+@keyframes jbob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+@keyframes jshake{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}25%{transform:rotate(11deg)}40%{transform:rotate(-9deg)}55%{transform:rotate(7deg)}70%{transform:rotate(-4deg)}85%{transform:rotate(2deg)}}
+.jlidg{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.jst.hop .jlidg{transform:translateY(-26px) rotate(-6deg)}
+.jsh{position:absolute;bottom:0;left:50%;width:170px;height:14px;margin-left:-85px;border-radius:50%;background:rgb(0 0 0/.35);filter:blur(6px)}
+.jnew{animation:jdropin 1s cubic-bezier(.35,1.3,.55,1)}@keyframes jdropin{0%{transform:translateY(-280px);opacity:0}25%{opacity:1}}
+.jcnt{text-align:center;margin:6px 0 0}.jcnt b{display:block;font:600 28px "Playfair Display",serif;color:#fff4ee}.jcnt span{display:block;font-size:14px;color:rgb(255 244 238/.72)}
+.jcnt .jpill{display:inline-block;margin-top:8px;font:600 12px "Outfit",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#f6d27a;border:1px solid rgb(246 210 122/.4);border-radius:99px;padding:5px 12px}
+.jpk{display:block;width:100%;margin:14px 0 0;padding:15px;border:0;border-radius:99px;background:#f6d27a;color:#2a1020;font:600 16px "Outfit",sans-serif;cursor:pointer}
+.jin{margin:16px 0 20px;background:rgb(255 255 255/.08);border-radius:20px;padding:18px;color:#fff4ee}.jin h3{font:600 20px "Playfair Display",serif;margin:0 0 4px}.jin p{margin:0 0 12px;font-size:14px;color:rgb(255 244 238/.72)}
+.jin textarea{width:100%;border:1.5px solid rgb(255 255 255/.15);border-radius:14px;padding:12px;font:400 16px "Outfit",sans-serif;background:rgb(255 255 255/.06);color:#fff4ee;resize:vertical}.jin textarea::placeholder{color:rgb(255 244 238/.45)}
+.jdb{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:99px;background:#f6d27a;color:#2a1020;font:600 16px "Outfit",sans-serif;cursor:pointer}body[data-v=jar] .jpk~.jin .jdb{background:rgb(255 255 255/.14);color:#fff4ee}
+#jcel{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 22px 110px;background:linear-gradient(180deg,transparent 0,transparent 40%,rgb(20 6 14/.93) 58%)}#jcel.on{display:flex}
+.jcm{text-align:center;color:#fff4ee;animation:jpop .6s cubic-bezier(.3,1.6,.5,1)}.jcm h2{font:600 30px "Playfair Display",serif;margin:0}.jcm p{margin:6px 0 14px;color:rgb(255 244 238/.8)}.jcm .jpk{width:auto;display:inline-block;padding:14px 28px;animation:jpulse 1.4s infinite}
+@keyframes jpop{from{transform:scale(.6);opacity:0}}@keyframes jpulse{50%{transform:scale(1.06)}}
+.jburst{position:fixed;top:230px;left:50%;width:10px;height:10px;pointer-events:none}.jburst i{position:absolute;width:8px;height:14px;border-radius:2px;animation:jconf 1.8s cubic-bezier(.2,.7,.4,1) forwards}@keyframes jconf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+#jpo{position:fixed;inset:0;z-index:80;display:none;background:rgb(20 6 14/.8);padding:0 30px}#jpo.on{display:block}
+.jfly{position:absolute;left:50%;top:215px;width:34px;height:20px;margin-left:-17px;border-radius:3px;background:#f6d27a;animation:jfly 1s cubic-bezier(.3,1.2,.5,1) forwards}@keyframes jfly{0%{transform:translateY(0) rotate(0)}60%{transform:translateY(-120px) rotate(380deg) scale(1.4)}100%{opacity:0;transform:translateY(-60px) rotate(720deg) scale(2)}}
+.jcard{margin:230px auto 0;max-width:420px;background:#fff8ec;color:#3d1424;border-radius:8px;padding:24px 22px 18px;box-shadow:0 18px 50px rgb(0 0 0/.55);transform:rotate(-2deg);animation:junfold .7s cubic-bezier(.3,1.4,.5,1);position:relative}
+.jcard:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed rgb(201 154 106/.35)}@keyframes junfold{0%{transform:rotate(-2deg) scale(.4,.02)}50%{transform:rotate(-2deg) scale(1,.08)}}
+.jcard small{display:block;font:600 11px "Outfit",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a2394f;margin-bottom:10px;position:relative}.jcard p{margin:0 0 10px;font:italic 400 23px/1.35 "Playfair Display",serif;position:relative;white-space:pre-wrap;overflow-wrap:anywhere}.jcard em{font-style:normal;color:#8a6a72;font-size:12.5px;position:relative}
+.jpb{max-width:420px;margin:28px auto 0;display:flex;flex-direction:column;gap:10px;animation:jpop .4s .2s both}.jbk{padding:14px;border-radius:99px;border:1.5px solid rgb(255 255 255/.3);background:none;color:#fff4ee;font:500 16px "Outfit",sans-serif;cursor:pointer}`;document.head.appendChild(c)})();
 
 boot();
 </script>

@@ -2062,6 +2062,69 @@ body[data-v=jar] .foot,body[data-v=jar] footer{color:rgb(255 244 238/.6)}
 .jcard small{display:block;font:600 11px "Outfit",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a2394f;margin-bottom:10px;position:relative}.jcard p{margin:0 0 10px;font:italic 400 23px/1.35 "Playfair Display",serif;position:relative;white-space:pre-wrap;overflow-wrap:anywhere}.jcard em{font-style:normal;color:#8a6a72;font-size:12.5px;position:relative}
 .jpb{max-width:420px;margin:28px auto 0;display:flex;flex-direction:column;gap:10px;animation:jpop .4s .2s both}.jbk{padding:14px;border-radius:99px;border:1.5px solid rgb(255 255 255/.3);background:none;color:#fff4ee;font:500 16px "Outfit",sans-serif;cursor:pointer}`;document.head.appendChild(c)})();
 
+/* ===== v33: notes autosave status, safer delete, voice in notes ===== */
+let nRec=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function nDlg(title,text,yes,no){return new Promise(res=>{const m=document.createElement("div");m.className="ndlg";m.innerHTML=`<div class="ndbox" role="dialog" aria-modal="true"><h3>${title}</h3>${text?`<p>${text}</p>`:""}<div class="ndb">${no?`<button type="button" class="ndno">${no}</button>`:""}<button type="button" class="ndyes">${yes}</button></div></div>`;document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
+ const done=v=>{m.classList.remove("on");setTimeout(()=>m.remove(),200);res(v)};m.addEventListener("click",e=>{if(e.target==m||e.target.classList.contains("ndno"))done(false);else if(e.target.classList.contains("ndyes"))done(true)})})}
+function nChoose(){return new Promise(res=>{const m=document.createElement("div");m.className="ndlg";m.innerHTML=`<div class="ndbox" role="dialog" aria-modal="true"><h3>Use your voice</h3><p>Do you want your words typed out, or kept as a voice note?</p><div class="ndch"><button type="button" data-c="t"><b>Type it out for me</b><span>Speak, and your words appear in this note</span></button><button type="button" data-c="v"><b>Keep it as a voice note</b><span>Save the recording inside this note</span></button></div><button type="button" class="ndno ndfull">Cancel</button></div>`;document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
+ m.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b||e.target==m||e.target.classList.contains("ndno")){m.classList.remove("on");setTimeout(()=>m.remove(),200);res(b?b.dataset.c:null)}})})}
+async function nvList(id){const d=await idb();return new Promise(res=>{const out=[];const c=d.transaction("items").objectStore("items").openCursor();c.onsuccess=()=>{const x=c.result;if(!x)return res(out.sort((a,b)=>a.t-b.t));if(x.value.type=="nvoice"&&x.value.note==id)out.push(x.value);x.continue()};c.onerror=()=>res(out)})}
+const nUrls=[];
+async function nvRender(id){const box=$(`[data-nvl="${id}"]`);if(!box)return;let L=[];try{L=await nvList(id)}catch(e){}
+ nUrls.splice(0).forEach(u=>URL.revokeObjectURL(u));
+ box.innerHTML=L.map(v=>{const u=URL.createObjectURL(v.blob);nUrls.push(u);return`<div class="nvi"><audio controls preload="metadata" src="${u}"></audio><button type="button" class="nvx" data-nvx="${v.id}" data-nvn="${id}" aria-label="Delete voice note">×</button></div>`}).join("")}
+function nMicLabel(b,id){if(!b)return;const on=nRec&&nRec.id==id;b.classList.toggle("on",!!on);b.innerHTML=on?(nRec.kind=="t"?"■ Stop listening":`■ Stop  <span class="nvt">0:00</span>`):`<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Speak instead`}
+const _rn33=renderNotes;renderNotes=function(){_rn33();const o=document.querySelector("#notes .note.open");if(!o)return;
+ const del=o.querySelector("[data-ndel]");if(!del)return;const id=del.dataset.ndel;
+ const sp=o.querySelector(".nspin");const row=document.createElement("div");row.className="nvrow";row.innerHTML=`<button type="button" class="nmic" data-nmic="${id}"></button><span class="nlive" data-nlive="${id}"></span>`;(sp||o.querySelector(".nbody")).insertAdjacentElement(sp?"afterend":"beforebegin",row);nMicLabel(row.firstChild,id);
+ const vl=document.createElement("div");vl.className="nvl";vl.dataset.nvl=id;o.querySelector(".nbody").insertAdjacentElement("afterend",vl);nvRender(id);
+ o.querySelector(".ntools").innerHTML=`<button type="button" class="ndel2" data-ndel2="${id}">Delete</button><span class="nsv" data-nsv="${id}">Saves as you type</span><button class="btn small" data-ntog="${id}">Done</button>`};
+let nsvT;document.addEventListener("input",e=>{const t=e.target;const id=t.dataset.nb||t.dataset.nt;if(!id)return;const s=$(`[data-nsv="${id}"]`);if(!s)return;s.textContent="Saved ✓";s.classList.add("ok");clearTimeout(nsvT);nsvT=setTimeout(()=>{s.textContent="Saves as you type";s.classList.remove("ok")},1600)});
+function nStop(){if(!nRec)return;const r=nRec;nRec=null;try{r.kind=="t"?r.sr.stop():r.mr.stop()}catch(e){}clearInterval(r.tm);nMicLabel($(`[data-nmic="${r.id}"]`),r.id);const l=$(`[data-nlive="${r.id}"]`);if(l)l.textContent=""}
+function nListen(id){if(!SR){toast("Typing out your voice doesn't work in this browser. Open the journal in Chrome or Safari.");return}
+ const sr=new SR();sr.lang=navigator.language||"en-NG";sr.continuous=true;sr.interimResults=true;nRec={id,kind:"t",sr};nMicLabel($(`[data-nmic="${id}"]`),id);
+ const live=()=>$(`[data-nlive="${id}"]`);sr.onresult=ev=>{let fin="",mid="";for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];r.isFinal?fin+=r[0].transcript:mid+=r[0].transcript}
+  if(fin.trim()){const n=noteById(id);if(n){const b=(n.b||"");n.b=b+(b&&!/\s$/.test(b)?" ":"")+fin.trim();save(false);const ta=$(`[data-nb="${id}"]`);if(ta){ta.value=n.b;autoGrow(ta)}const s=$(`[data-nsv="${id}"]`);if(s){s.textContent="Saved ✓";s.classList.add("ok")}}}
+  const l=live();if(l)l.textContent=mid?mid+"…":"Listening…"};
+ sr.onerror=ev=>{if(ev.error=="not-allowed"||ev.error=="service-not-allowed"){toast("Your phone blocked the microphone. Allow it for this site in your browser settings.");nStop()}};
+ sr.onend=()=>{if(nRec&&nRec.sr===sr){try{sr.start()}catch(e){nStop()}}};
+ try{sr.start();const l=live();if(l)l.textContent="Listening…"}catch(e){nStop()}}
+async function nRecord(id){if(!navigator.mediaDevices||!window.MediaRecorder){toast("Voice notes don't work in this browser. Try Chrome or Safari.");return}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];const ty=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/aac"].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x));const mr=ty?new MediaRecorder(s,{mimeType:ty}):new MediaRecorder(s);const k=key(cur);
+  mr.ondataavailable=ev=>ev.data.size&&ch.push(ev.data);
+  mr.onstop=async()=>{s.getTracks().forEach(x=>x.stop());const blob=new Blob(ch,{type:mr.mimeType||"audio/webm"});if(blob.size>0){keepSafe();try{await mPut({id:"nv"+Date.now(),day:"note:"+k,note:id,t:Date.now(),type:"nvoice",blob,uid:st.uid||""});toast("Voice note saved in your note")}catch(e){toast("Your phone is out of space for this.")}nvRender(id)}};
+  mr.start(1000);const st0=Date.now();nRec={id,kind:"v",mr};nMicLabel($(`[data-nmic="${id}"]`),id);
+  nRec.tm=setInterval(()=>{const x=$(`[data-nmic="${id}"] .nvt`);const s2=Math.floor((Date.now()-st0)/1000);if(x)x.textContent=`${Math.floor(s2/60)}:${pad(s2%60)}`},500)}
+ catch(err){toast(err&&err.name=="NotAllowedError"?"Your phone blocked the microphone. Allow it for this site in your browser settings.":"The microphone isn't available here. Open the journal in Chrome or Safari.")}}
+document.addEventListener("click",async e=>{const t=e.target;
+ const mic=t.closest("[data-nmic]");if(mic){const id=mic.dataset.nmic;if(nRec){const same=nRec.id==id;nStop();if(same)return}const c=await nChoose();if(c=="t")nListen(id);else if(c=="v")nRecord(id);return}
+ const vx=t.closest("[data-nvx]");if(vx){if(!await nDlg("Delete this voice note?","It will be gone from this note.","Delete","Keep it"))return;await mDel(vx.dataset.nvx);nvRender(vx.dataset.nvn);return}
+ const d2=t.closest("[data-ndel2]");if(d2){const id=d2.dataset.ndel2;
+  if(!await nDlg("Delete this note?","Everything you wrote in it will be removed.","Delete","Keep it"))return;
+  if(!await nDlg("Are you very sure?","This note will be gone for good. You can't get it back.","Yes, delete it","No, keep it"))return;
+  if(nRec&&nRec.id==id)nStop();try{for(const v of await nvList(id))await mDel(v.id)}catch(e){}
+  const d=day();d.notes=(d.notes||[]).filter(x=>x.id!=id);openNote=null;save();renderNotes();toast("Note deleted");return}
+ if(t.closest("[data-ntog],#addnote")&&nRec)nStop()},true);
+(()=>{const c=document.createElement("style");c.textContent=`
+.nvrow{display:flex;align-items:center;gap:10px;margin:2px 0 6px;flex-wrap:wrap}
+.nmic{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:99px;background:color-mix(in srgb,var(--pc) 12%,#fff);color:var(--ink);font:500 14px "Outfit";cursor:pointer}
+.nmic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.nmic.on{background:var(--pc);color:#fff;animation:npulse 1.4s ease-in-out infinite}@keyframes npulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--pc) 22%,transparent)}}
+.nlive{font:italic 400 14px "Outfit";color:var(--mute);flex:1;min-width:0}
+.nvl:empty{display:none}.nvl{display:flex;flex-direction:column;gap:6px;margin:4px 0 6px}
+.nvi{display:flex;align-items:center;gap:6px}.nvi audio{flex:1;height:38px;min-width:0}.nvx{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer;padding:0 6px}
+.note .ntools{gap:10px}
+.ndel2{all:unset;cursor:pointer;font:400 12.5px "Outfit";color:var(--mute);opacity:.75;padding:4px 2px}
+.nsv{flex:1;text-align:center;font:400 12px "Outfit";color:var(--mute);transition:color .2s}.nsv.ok{color:#3f8a5a}
+.ndlg{position:fixed;inset:0;z-index:300;background:rgb(30 12 18/.45);display:flex;align-items:flex-end;justify-content:center;padding:16px;opacity:0;transition:opacity .2s}
+.ndlg.on{opacity:1}.ndbox{background:#fffaf7;color:var(--ink);width:100%;max-width:420px;border-radius:24px;padding:22px 20px 16px;transform:translateY(20px);transition:transform .2s}.ndlg.on .ndbox{transform:none}
+.ndbox h3{margin:0 0 6px;font:600 21px "Playfair Display",serif}.ndbox p{margin:0 0 16px;color:var(--mute);font:400 15px/1.5 "Outfit"}
+.ndb{display:flex;gap:10px}.ndb button,.ndfull{flex:1;border:0;border-radius:99px;padding:13px;font:500 15px "Outfit";cursor:pointer}
+.ndno{background:color-mix(in srgb,var(--ink) 8%,#fff);color:var(--ink)}.ndyes{background:#b3261e;color:#fff}.ndfull{width:100%;margin-top:10px}
+.ndch{display:flex;flex-direction:column;gap:8px}.ndch button{all:unset;box-sizing:border-box;cursor:pointer;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--pc) 9%,#fff);border:1px solid color-mix(in srgb,var(--pc) 22%,transparent)}
+.ndch b{display:block;font:600 16px "Outfit";color:var(--ink)}.ndch span{font:400 13.5px "Outfit";color:var(--mute)}`;document.head.appendChild(c)})();
+
 boot();
 </script>
 </body>

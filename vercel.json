@@ -1,7 +1,20 @@
 {
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/__/auth/:path*", "destination": "https://my-2027-journal.firebaseapp.com/__/auth/:path*" },
-    { "source": "/__/firebase/:path*", "destination": "https://my-2027-journal.firebaseapp.com/__/firebase/:path*" }
-  ]
+ "cleanUrls": true,
+ "rewrites": [
+  {
+   "source": "/__/auth/:path*",
+   "destination": "https://my-2027-journal.firebaseapp.com/__/auth/:path*"
+  },
+  {
+   "source": "/__/firebase/:path*",
+   "destination": "https://my-2027-journal.firebaseapp.com/__/firebase/:path*"
+  }
+ ],
+ "redirects": [
+  {
+   "source": "/app",
+   "destination": "/signup",
+   "permanent": false
+  }
+ ]
 }

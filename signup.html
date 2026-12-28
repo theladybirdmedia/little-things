@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Little Things">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/api/manifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2397,6 +2397,11 @@ const _hh39=homeHtml;homeHtml=function(){let h=_hh39();if(key(today())===Y26K&&l
 document.addEventListener("click",e=>{const b=e.target.closest("[data-y26]");if(!b)return;e.stopPropagation();drawer(false);
  if(key(today())<Y26K){toast("Your goodbye to 2026 opens on 31 December ✨");return}
  cur=new Date(2026,11,31);go("today");window.scrollTo(0,0);setTimeout(()=>{const o=$("#y26open");if(o)o.click()},250)},true);
+
+/* ===== v40: home screen icon in your journal colour ===== */
+function setIcons(){const t=(PAL[st.theme]?st.theme:"Burgundy").toLowerCase();const a=document.querySelector('link[rel="apple-touch-icon"]');if(a)a.href=`/icons/${t}-180.png`;const m=document.querySelector('link[rel="manifest"]');if(m&&!m.href.endsWith("t="+t))m.href=`/api/manifest?t=${t}`}
+const _at40=applyTheme;applyTheme=function(){_at40.apply(this,arguments);try{setIcons()}catch(e){}};
+try{setIcons()}catch(e){}
 
 boot();
 </script>

@@ -2588,6 +2588,52 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="
 .pra input{width:100%;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--pc) 22%,transparent);border-radius:12px;padding:11px 12px;font:400 15px "Outfit";background:#fff}
 .prw{display:flex;gap:6px;margin-top:8px}.prw button{flex:1;border:0;border-radius:99px;padding:9px 4px;font:500 13px "Outfit";background:color-mix(in srgb,var(--pc) 12%,#fff);color:var(--ink);cursor:pointer}
 .prk{margin:12px 0 0;font-size:14px}`;document.head.appendChild(c)})();
+/* ===== v45: simpler end of day ===== */
+(()=>{const z=document.querySelector("#v-today .z4 .zh");if(z)z.style.display="none";
+ document.querySelectorAll("#v-today .stop").forEach(s=>{const h=s.querySelector("h3");if(h&&h.textContent.trim()=="Dear diary"){s.classList.add("nsimple");h.remove();const w=s.querySelector(".when"),l=s.querySelector(".lead");w&&w.remove();l&&l.remove()}});
+ const st45=document.createElement("style");st45.textContent="#v-today .z4{margin-top:0;padding-top:0}#v-today .z4 .tl{padding-top:0}.nsimple .np.empty{display:none}";document.head.appendChild(st45)})();
+/* ===== v46: leave a review ===== */
+(()=>{const t=$("#drwtour");if(!t||$("#drwrev"))return;const b=document.createElement("button");b.className="drw-tour";b.id="drwrev";b.type="button";b.textContent="Leave a review";t.after(b);t.style.marginTop="auto";b.style.marginTop="0";b.style.paddingTop="2px";
+ b.addEventListener("click",()=>{drawer(false);showReview()})})();
+const rvSt=document.createElement("style");rvSt.textContent=`.rvo{position:fixed;inset:0;z-index:90;background:rgba(20,12,40,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}.rvo.on{opacity:1}
+.rvb{background:var(--card,#fff);color:var(--ink);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .25s}.rvo.on .rvb{transform:none}
+.rvb h3{font-family:"Playfair Display",serif;font-size:24px;margin:0 0 6px;text-align:center}.rvb .rl{text-align:center;margin:0 0 16px;opacity:.75;font-size:14.5px}
+.rvs{display:flex;justify-content:center;gap:8px;margin:0 0 16px}.rvs button{background:none;border:0;font-size:34px;line-height:1;cursor:pointer;color:color-mix(in srgb,var(--pc) 22%,#fff);padding:2px}.rvs button.on{color:#f2b630}
+.rvb textarea{width:100%;min-height:110px;border-radius:16px;border:1px solid color-mix(in srgb,var(--pc) 22%,#fff);padding:14px;font:15px "Outfit",sans-serif;resize:none;box-sizing:border-box;background:color-mix(in srgb,var(--pc) 5%,#fff);color:inherit}
+.rvb .btn{width:100%;margin-top:14px}.rvb .rn{text-align:center;font-size:12.5px;opacity:.6;margin:10px 0 0}.rvb .rx{display:block;margin:6px auto 0;background:none;border:0;color:inherit;opacity:.6;font:14px "Outfit",sans-serif;padding:8px}
+.hfb{display:flex;align-items:center;gap:12px}.hfb p{margin:0;flex:1;font-size:14px;line-height:1.45}.hfb .btn{white-space:nowrap}.hfb .x{background:none;border:0;font-size:20px;opacity:.5;color:inherit;padding:4px}`;document.head.appendChild(rvSt);
+function showReview(){if(document.querySelector(".rvo"))return;const old=st.review||{};let n=old.stars||0;
+ const o=document.createElement("div");o.className="rvo";o.innerHTML=`<div class="rvb"><h3>How’s Little Things?</h3><p class="rl">Tell me what you love and what could be better.</p>
+ <div class="rvs">${[1,2,3,4,5].map(i=>`<button type="button" data-st="${i}" aria-label="${i} star${i>1?"s":""}">★</button>`).join("")}</div>
+ <textarea id="rvt" placeholder="Write your review…">${esc(old.text||"")}</textarea>
+ <button type="button" class="btn" id="rvsend">Send review</button><p class="rn">Only Chidubem sees this.</p><button type="button" class="rx">Not now</button></div>`;
+ document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add("on"));
+ const paint=()=>o.querySelectorAll("[data-st]").forEach(b=>b.classList.toggle("on",+b.dataset.st<=n));paint();
+ const close=()=>{o.classList.remove("on");setTimeout(()=>o.remove(),220)};
+ o.addEventListener("click",async e=>{if(e.target==o||e.target.closest(".rx"))return close();const s=e.target.closest("[data-st]");if(s){n=+s.dataset.st;paint();return}
+  if(e.target.closest("#rvsend")){const text=o.querySelector("#rvt").value.trim();if(!n&&!text){toast("Tap the stars or write something first.");return}
+   const r={stars:n,text,at:new Date().toISOString()};st.review=r;st.fbAsk=1;save();
+   try{if(FB&&ME){const{F,db}=FB;await F.setDoc(F.doc(db,"signups",ME.uid),{review:r,username:st.user||""},{merge:true})}}catch(err){}
+   o.querySelector(".rvb").innerHTML=`<h3>Thank you 💛</h3><p class="rl">I read every one. Your words help me make Little Things better.</p><button type="button" class="btn" id="rvok">Close</button>`;o.querySelector("#rvok").onclick=close}})}
+const _rh46=renderHome;renderHome=function(){_rh46();const el=$("#home");if(!el||st.fbAsk||keptDays()<3)return;
+ const c=document.createElement("div");c.className="card hfb";c.innerHTML=`<p>How’s Little Things so far? I’d love to hear what you like and what could be better.</p><button type="button" class="btn small">Review</button><button type="button" class="x" aria-label="Close">×</button>`;
+ const t=el.querySelector(".hthought");(t&&t.parentNode==el?t:el.lastElementChild)?.after(c);
+ c.addEventListener("click",e=>{if(e.target.closest(".x")){st.fbAsk=1;save();c.remove()}else if(e.target.closest(".btn"))showReview()})};
+/* ===== v47: feature usage counts for the owner dashboard (counts only, never content) ===== */
+st.use=st.use||{};
+const useAdd=k=>{st.use=st.use||{};st.use[k]=(st.use[k]||0)+1};
+const _go47=go;go=function(v){try{if(typeof v=="string")useAdd("v_"+v)}catch(e){}return _go47.apply(this,arguments)};
+const _mp47=mPut;mPut=async function(o){try{if(o&&o.type&&!o._synced)useAdd("m_"+o.type)}catch(e){}return _mp47.apply(this,arguments)};
+function useSummary(){const D=Object.values(st.days||{}),cnt=f=>D.filter(f).length,has=v=>Array.isArray(v)?v.some(x=>x&&(x.t||x.b)):!!(v&&String(v).trim());
+ const u=st.use||{};return{
+  mood:cnt(d=>d.mood),gratitude:cnt(d=>has(d.g0)||has(d.g1)||has(d.g2)||has(d.gfree)),prayer:cnt(d=>has(d.pray)),question:cnt(d=>has(d.answer)),
+  notes:cnt(d=>has(d.notes)),todo:cnt(d=>has(d.prio)||has(d.todos)),
+  photos:u.m_photo||0,videos:u.m_video||0,voice:(u.m_voice||0)+(u.m_nvoice||0),
+  jar:(st.jar||[]).length,planner:(st.goals||[]).filter(g=>g&&(g.t||g.title)).length,promises:(st.prom||[]).length,goodbye:cnt(d=>d.y26&&Object.values(d.y26).some(Boolean)),
+  opens:{home:u.v_home||0,today:u.v_today||0,todo:u.v_todo||0,journals:u.v_cal||0,jar:u.v_jar||0,planner:u.v_rev||0,insights:u.v_ins||0,settings:u.v_set||0}}}
+async function usagePush(force){try{if(!FB||!ME)return;const t=key(today());if(!force&&st.usePushed==t)return;const{F,db}=FB;
+ await F.setDoc(F.doc(db,"signups",ME.uid),{usage:useSummary(),usageAt:new Date().toISOString()},{merge:true});st.usePushed=t;save(false)}catch(e){}}
+setTimeout(usagePush,8000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")usagePush(true)});
 
 boot();
 </script>

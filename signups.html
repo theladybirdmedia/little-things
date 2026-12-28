@@ -43,6 +43,8 @@ td.e{white-space:normal;word-break:break-all}
 .foot{text-align:center;color:var(--mute);font-size:12.5px;margin-top:24px}
 .foot i{font-family:"Playfair Display",serif;display:block;font-size:14px;color:var(--ink);opacity:.8}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:26px}input[type=search]{min-width:0;width:100%}}
+.rv{display:grid;gap:10px}.rvi{border:1px solid rgb(60 10 30/.08);border-radius:16px;padding:14px 16px;background:#fff}.rvi .rs{color:#f2b630;font-size:17px;letter-spacing:2px}.rvi .rs i{color:#e5dfe8;font-style:normal}.rvi p{margin:6px 0 8px;font-size:15px;line-height:1.5}.rvi small{color:var(--mute);font-size:12.5px}
+.fu{display:grid;gap:9px}.fr{display:grid;grid-template-columns:130px 1fr 92px;gap:10px;align-items:center;font-size:14.5px}.fr .bt{height:12px;border-radius:8px;background:rgb(60 10 30/.06);overflow:hidden}.fr .bt i{display:block;height:100%;border-radius:8px;background:var(--acc,#6b3fa0)}.fr em{font-style:normal;color:var(--mute);font-size:12.5px;text-align:right}.fh{display:flex;gap:6px;margin:0 0 14px}.fh button{border:1px solid rgb(60 10 30/.12);background:#fff;border-radius:99px;padding:7px 13px;font:500 13px "Outfit";cursor:pointer}.fh button.on{background:#1d1630;color:#fff;border-color:#1d1630}
 </style>
 </head>
 <body>
@@ -64,6 +66,8 @@ td.e{white-space:normal;word-break:break-all}
    <div class="kpi"><small>Finished setup</small><b id="k4">0</b></div>
   </div>
   <div class="card"><h2>New sign-ups, last 14 days</h2><div class="bars" id="bars"></div></div>
+  <div class="card"><h2>Most used features</h2><div class="fh"><button type="button" data-fm="people" class="on">By people</button><button type="button" data-fm="times">By times used</button></div><div class="fu" id="fu"></div><p class="msg" id="fuempty" hidden>No usage yet. It fills in as people use the journal.</p></div>
+  <div class="card"><h2 id="rvh">Reviews</h2><div class="rv" id="rv"></div><p class="msg" id="rvempty" hidden>No reviews yet. They'll show here when people send one from the journal menu.</p></div>
   <div class="card">
    <div class="row"><h2 id="lh">Everyone who signed up</h2><div class="row"><input type="search" id="q" placeholder="Search email or username" aria-label="Search"><button class="btn ghost" id="csv">Download CSV</button><button class="btn ghost" id="ref">Refresh</button></div></div>
    <div class="scroll"><table><thead><tr><th>Signed up</th><th>Username</th><th>Email</th><th>How</th><th>Last opened</th></tr></thead><tbody id="tb"></tbody></table></div>
@@ -93,6 +97,7 @@ U.onAuthStateChanged(auth,async u=>{
  await load();
 });
 
+let FMODE="people";
 async function load(){
  try{
   const snap=await F.getDocs(F.collection(db,"signups"));
@@ -119,8 +124,18 @@ function draw(){
  $("#lh").textContent=q?`${L.length} matching`:"Everyone who signed up";
  $("#tb").innerHTML=L.map(r=>`<tr><td>${esc(fmt(r.created))}</td><td>${r.username?"@"+esc(r.username):'<span style="color:var(--mute)">Not set up yet</span>'}</td><td class="e">${esc(r.email)}</td><td><span class="pill ${r.method=="Google"?"g":""}">${esc(r.method||"Email")}</span></td><td>${esc(fmt(r.lastSeen))}</td></tr>`).join("");
  $("#empty").hidden=ROWS.length>0;
+ const FT=[["mood","Mood"],["gratitude","Gratitude"],["prayer","Prayer"],["question","Today's question"],["notes","Notes"],["todo","To-do"],["photos","Photos"],["videos","Videos"],["voice","Voice notes"],["jar","Gratitude jar"],["planner","2027 planner"],["promises","Little promises"],["goodbye","Goodbye 2026"],["o:insights","Insights"],["o:journals","My journals"]];
+ const UR=ROWS.filter(r=>r.usage),gv=(u,k)=>k.startsWith("o:")?((u.opens||{})[k.slice(2)]||0):(u[k]||0);
+ const FD=FT.map(([k,l])=>{const v=UR.map(r=>gv(r.usage,k));return{l,people:v.filter(x=>x>0).length,times:v.reduce((a,b)=>a+b,0)}}).sort((a,b)=>b[FMODE]-a[FMODE]||b.times-a.times);
+ const fm=Math.max(1,...FD.map(x=>x[FMODE]));
+ $("#fu").innerHTML=UR.length?FD.map(x=>`<div class="fr"><span>${x.l}</span><span class="bt"><i style="width:${Math.round(x[FMODE]/fm*100)}%"></i></span><em>${FMODE=="people"?`${x.people} ${x.people==1?"person":"people"}`:`${x.times} times`}</em></div>`).join(""):"";$("#fuempty").hidden=UR.length>0;
+ const RV=ROWS.filter(r=>r.review&&(r.review.stars||r.review.text)).sort((a,b)=>String(b.review.at).localeCompare(String(a.review.at)));
+ const av=RV.filter(r=>r.review.stars).map(r=>r.review.stars);$("#rvh").textContent=RV.length?`Reviews · ${RV.length}${av.length?` · ${(av.reduce((a,b)=>a+b,0)/av.length).toFixed(1)} ★ average`:""}`:"Reviews";
+ $("#rv").innerHTML=RV.map(r=>`<div class="rvi"><div class="rs">${"★".repeat(r.review.stars||0)}<i>${"★".repeat(5-(r.review.stars||0))}</i></div>${r.review.text?`<p>${esc(r.review.text)}</p>`:""}<small>${r.username?"@"+esc(r.username):esc(r.email)} · ${esc(r.email)} · ${esc(fmt(r.review.at))}</small></div>`).join("");
+ $("#rvempty").hidden=RV.length>0;
 }
 $("#q").addEventListener("input",draw);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fm]");if(!b)return;FMODE=b.dataset.fm;document.querySelectorAll("[data-fm]").forEach(x=>x.classList.toggle("on",x==b));draw()});
 $("#ref").addEventListener("click",load);
 $("#csv").addEventListener("click",()=>{
  const head=["Signed up","Username","Email","How","Last opened"];

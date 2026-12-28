@@ -1357,7 +1357,7 @@ document.addEventListener("click",async e=>{const id=e.target.id;if(!FB)return;c
  if(id=="aswitch"){if(!confirm("Switch account? Your journal is saved to this account and comes back when you sign in again."))return;await push();localStorage.setItem("rby-journal-next","in");await U.signOut(auth)}
  if(id=="aout"){if(!confirm("Sign out? Your writing is saved in your account. Photos, videos and voice notes stay on this device."))return;await push();localStorage.setItem("rby-journal-next","in");await U.signOut(auth)}
  if(id=="adel"){if(!confirm("Delete your account and everything in it? This can't be undone."))return;
-  reauthThen={why:"To delete your account, type your password.",fn:async()=>{try{toast("Deleting…");const ds=await F.getDocs(F.collection(db,"users",ME.uid,"days"));for(const d of ds.docs)await F.deleteDoc(d.ref);await F.deleteDoc(F.doc(db,"users",ME.uid,"meta","main"));try{await F.deleteDoc(F.doc(db,"users",ME.uid,"meta","keys"))}catch(x){}await U.deleteUser(ME);wipeLocal();indexedDB.deleteDatabase("rby-journal-media");location.reload()}catch(err){toast(aerr(err))}}};authShow("reauth")}});
+  reauthThen={why:"To delete your account, type your password.",fn:async()=>{try{toast("Deleting…");const ds=await F.getDocs(F.collection(db,"users",ME.uid,"days"));for(const d of ds.docs)await F.deleteDoc(d.ref);await F.deleteDoc(F.doc(db,"users",ME.uid,"meta","main"));try{await F.deleteDoc(F.doc(db,"users",ME.uid,"meta","keys"))}catch(x){}try{await mediaWipe()}catch(x){}await U.deleteUser(ME);wipeLocal();indexedDB.deleteDatabase("rby-journal-media");location.reload()}catch(err){toast(aerr(err))}}};authShow("reauth")}});
 /* forgot PIN: confirm the account password, then set a new PIN */
 function forgotPin(){if(!ME){toast("Connect to the internet to reset your PIN.");return}
  $("#lock").classList.remove("on");reauthThen={why:"Forgot your PIN? Type your account password and you can set a new one.",fn:async()=>{delete st.pin;save(false);lockOpened=true;go("set");setTimeout(()=>{const n=$("#np");if(n){n.scrollIntoView({block:"center"});n.focus()}},200);toast("You're in. Set a new PIN below.")}};authShow("reauth")}
@@ -2468,6 +2468,40 @@ body[data-v=home] .hrow{display:none}
 .dmok{color:#3f8a5a;font-weight:500;margin-top:14px!important}
 .dmc{border:0;background:none;font:500 15px "Outfit";color:var(--ink);opacity:.6;margin-top:12px;padding:8px 16px;cursor:pointer}
 .dmd .dmi{background:#6b6670}`;document.head.appendChild(c)})();
+
+/* ===== v42: back up photos and voice notes to your account ===== */
+const MS_TYPES={photo:1,voice:1,nvoice:1},MS_CH=600000,MSK="lt-msync";
+let msDone={};try{msDone=JSON.parse(localStorage.getItem(MSK)||"{}")}catch(e){}
+const msMark=(id,v)=>{if(v)msDone[id]=1;else delete msDone[id];try{localStorage.setItem(MSK,JSON.stringify(msDone))}catch(e){}};
+const u8b64=u8=>{let s="";for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)};
+async function mAllLocal(){const d=await idb();return new Promise(res=>{const out=[];const c=d.transaction("items").objectStore("items").openCursor();c.onsuccess=()=>{const x=c.result;if(!x)return res(out);out.push(x.value);x.continue()};c.onerror=()=>res(out)})}
+async function shrinkPhoto(blob){try{const bm=await createImageBitmap(blob);const s=Math.min(1,1600/Math.max(bm.width,bm.height));if(s==1&&blob.size<500000)return blob;const cv=document.createElement("canvas");cv.width=Math.round(bm.width*s);cv.height=Math.round(bm.height*s);cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||blob),"image/jpeg",.82))}catch(e){return blob}}
+async function msUp(it){const{F,db}=FB;const blob=it.type=="photo"?await shrinkPhoto(it.blob):it.blob;if(blob.size>8e6)return false;
+ const iv=rnd(12),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},DEK,await blob.arrayBuffer()));const n=Math.ceil(c.length/MS_CH)||1;
+ const base=F.doc(db,"users",ME.uid,"media",it.id);
+ for(let i=0;i<n;i++)await F.setDoc(F.doc(db,"users",ME.uid,"media",it.id,"c",String(i)),{d:u8b64(c.subarray(i*MS_CH,(i+1)*MS_CH))});
+ const meta=await encObj({day:it.day,t:it.t,type:it.type,mime:blob.type||"",note:it.note||null});
+ await F.setDoc(base,{m:meta,iv:b64(iv),n,ts:Date.now()});msMark(it.id,1);return true}
+async function msDown(id,doc){const{F,db}=FB;const meta=await decObj(doc.m);const parts=[];
+ for(let i=0;i<doc.n;i++){const s=await F.getDoc(F.doc(db,"users",ME.uid,"media",id,"c",String(i)));if(!s.exists())return false;parts.push(ub64(s.data().d))}
+ const all=new Uint8Array(parts.reduce((a,p)=>a+p.length,0));let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+ const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(doc.iv)},DEK,all);
+ await mPut({id,day:meta.day,t:meta.t,type:meta.type,blob:new Blob([plain],{type:meta.mime||(meta.type=="photo"?"image/jpeg":"audio/mp4")}),uid:st.uid||"",...(meta.note?{note:meta.note}:{})});msMark(id,1);return true}
+let msBusy=false;
+async function mediaSync(){if(msBusy||!ME||!DEK||!navigator.onLine||!FB)return;msBusy=true;let got=0;
+ try{const{F,db}=FB;const local=await mAllLocal(),have=new Set(local.map(x=>x.id));
+  const rs=await F.getDocs(F.collection(db,"users",ME.uid,"media"));const remote=new Map();rs.forEach(d=>remote.set(d.id,d.data()));
+  for(const it of local){if(!MS_TYPES[it.type]||(it.uid&&it.uid!=st.uid))continue;if(remote.has(it.id)){msMark(it.id,1);continue}try{await msUp(it)}catch(e){}}
+  for(const[id,doc]of remote){if(have.has(id))continue;try{if(await msDown(id,doc))got++}catch(e){}}
+ }catch(e){}msBusy=false;
+ if(got){try{const v=document.body.dataset.v;if(v=="today"){renderMedia();if(typeof renderNotes=="function")renderNotes()}}catch(e){}}}
+async function mediaWipe(){if(!ME||!FB)return;const{F,db}=FB;const rs=await F.getDocs(F.collection(db,"users",ME.uid,"media"));for(const d of rs.docs){const data=d.data();for(let i=0;i<(data.n||1);i++){try{await F.deleteDoc(F.doc(db,"users",ME.uid,"media",d.id,"c",String(i)))}catch(e){}}await F.deleteDoc(d.ref)}}
+const _mp42=mPut;mPut=async function(o){const r=await _mp42(o);if(MS_TYPES[o.type]&&!msDone[o.id])setTimeout(mediaSync,1500);return r};
+const _md42=mDel;mDel=async function(id){await _md42(id);if(msDone[id]&&ME&&FB){msMark(id,0);try{const{F,db}=FB;const s=await F.getDoc(F.doc(db,"users",ME.uid,"media",id));const n=s.exists()?(s.data().n||1):0;for(let i=0;i<n;i++)await F.deleteDoc(F.doc(db,"users",ME.uid,"media",id,"c",String(i)));if(n)await F.deleteDoc(F.doc(db,"users",ME.uid,"media",id))}catch(e){}}};
+setInterval(()=>{if(ME&&DEK)mediaSync()},60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")setTimeout(mediaSync,2500)});
+window.addEventListener("online",()=>setTimeout(mediaSync,2000));
+(function wait(n){if(ME&&DEK){setTimeout(mediaSync,3000);return}if(n<120)setTimeout(()=>wait(n+1),1000)})(0);
 
 boot();
 </script>

@@ -913,7 +913,7 @@ function renderToday(){$("#pre").hidden=live();$("#daily").hidden=!live();if(!li
  $("#dsub").textContent=`${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;$("#dnum").textContent=d.getDate();
  const atEnd=key(d)==key(tday()),atStart=key(d)==key(OPEN);$("#backtoday").hidden=atEnd;$("#nextd").disabled=atEnd;$("#nextd").style.opacity=atEnd?.35:1;$("#prevd").disabled=atStart;$("#prevd").style.opacity=atStart?.35:1;
  const n=doy(d),v=VERSES[n%VERSES.length],a=AFFS[n%AFFS.length];
- $("#wordcard").innerHTML=`${st.word?`<div style="font:italic 400 17px 'Playfair Display',serif;opacity:.88;margin-bottom:8px;color:var(--glow);opacity:1">My word: ${esc(st.word)}</div>`:""}<div class="v">“${esc(v[0])}”</div><div class="ref">${esc(v[1])} (KJV)</div><div class="aff">${esc(a)}</div>`;
+ $("#wordcard").innerHTML=`${st.word?`<div style="font:italic 400 17px 'Playfair Display',serif;opacity:.88;margin-bottom:8px;color:var(--glow);opacity:1">My word: ${esc(st.word)}</div>`:""}<div class="v">‘${esc(v[0])}’</div><div class="ref">${esc(v[1])} (KJV)</div><div class="aff">${esc(a)}</div>`;
  $("#moods").innerHTML=MOODS.map(([m,c])=>`<button class="chip" data-v="${m}"><span class="dot" style="background:${c}"></span>${m}</button>`).join("");
  $$("#v-today [data-one]").forEach(g=>g.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(e[g.dataset.one]??"")==c.dataset.v)));
  $$("#v-today [data-f]").forEach(i=>i.value=e[i.dataset.f]||(i.dataset.f=="gfree"?[e.g0,e.g1,e.g2].filter(Boolean).join("\n"):i.dataset.f=="ifree"?[e.i0,e.i1,e.i2].filter(Boolean).join("\n"):""));
@@ -1004,7 +1004,7 @@ function summary(from,to){if(from<OPEN)from=new Date(OPEN);if(to>END)to=new Date
  const top=E.reduce((s,e)=>s+((e.prio||[]).filter(p=>p&&p.d).length),0);
  const wins=ks.map(k=>st.days[k]&&st.days[k].tweet).filter(Boolean);const imp=E.reduce((s,e)=>s+[e.i0,e.i1,e.i2].filter(Boolean).length,0);
  return{days:E.length,of:ks.length,avg,mood:avg?MOODS[5-Math.round(avg)][0]:"",habit:hAll?Math.round(hDone/hAll*100):0,top,wins,imp}}
-function sumHtml(s){return`<div class="sum"><b>${s.days} of ${s.of} ${s.of==1?"day":"days"}</b> written${s.mood?` · mostly <b>${s.mood}</b>`:""} · habits <b>${s.habit}%</b> · top 3 tasks done <b>${s.top}</b> · things you did to improve <b>${s.imp}</b>${s.wins.length?`<div style="margin-top:8px;color:var(--mute)">Your days in tweets:</div>${s.wins.slice(0,7).map(w=>`<div style="margin-top:4px">“${esc(w)}”</div>`).join("")}`:""}</div>`}
+function sumHtml(s){return`<div class="sum"><b>${s.days} of ${s.of} ${s.of==1?"day":"days"}</b> written${s.mood?` · mostly <b>${s.mood}</b>`:""} · habits <b>${s.habit}%</b> · top 3 tasks done <b>${s.top}</b> · things you did to improve <b>${s.imp}</b>${s.wins.length?`<div style="margin-top:8px;color:var(--mute)">Your days in tweets:</div>${s.wins.slice(0,7).map(w=>`<div style="margin-top:4px">‘${esc(w)}’</div>`).join("")}`:""}</div>`}
 
 /* reviews */
 const WQ=[["best","The best moment of my week"],["drain","What drained me this week"],["learn","What I learned about myself"],["proud","What I'm proud of"],["note","A note to myself for next week"]];
@@ -1072,7 +1072,7 @@ $("#rsf").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)re
 function readable(){const ks=Object.keys(st.days).filter(k=>hasEntry(st.days[k])).sort();const t=THEMES[st.theme]||THEMES.Burgundy;
  const row=(l,v)=>v?`<p><b>${l}:</b> ${esc(v).replace(/\n/g,"<br>")}</p>`:"";
  const body=ks.map(k=>{const e=st.days[k],d=fromKey(k);const g=[e.g0,e.g1,e.g2].filter(Boolean),p=(e.prio||[]).filter(x=>x&&x.t),h=Object.keys(e.habits||{}).filter(x=>e.habits[x]),im=[e.i0,e.i1,e.i2].filter(Boolean),md=e.media||{},mdl=[md.photo&&md.photo+" photos",md.video&&md.video+" videos",md.voice&&md.voice+" voice notes"].filter(Boolean),td=(e.todos||[]).filter(x=>x.t);
-  return`<section><h2>${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</h2>${row("Mood",e.mood)}${row("Energy",e.energy&&e.energy+" of 5")}${g.length?`<p><b>Grateful for:</b> ${g.map(esc).join(" · ")}</p>`:""}${row("Grateful for",e.gfree)}${row("How I really feel",e.feel)}${p.length?`<p><b>Top 3:</b> ${p.map(x=>(x.d?"✓ ":"○ ")+esc(x.t)).join(" · ")}</p>`:""}${row("Prayer or intention",e.pray)}${h.length?`<p><b>Habits:</b> ${h.map(esc).join(" · ")}</p>`:""}${td.length?`<p><b>To-do:</b> ${td.map(x=>(x.d?"✓ ":"○ ")+esc(x.t)).join(" · ")}</p>`:""}${e.answer?`<p><b>${esc(PROMPTS[(doy(d)+(e.qo||0))%PROMPTS.length])}</b><br>${esc(e.answer).replace(/\n/g,"<br>")}</p>`:""}${im.length?`<p><b>3 things you did to improve:</b> ${im.map(esc).join(" · ")}</p>`:""}${row("Things I did to improve",e.ifree)}${e.tweet?`<p><b>Today in one tweet:</b> “${esc(e.tweet)}”</p>`:""}${mdl.length?`<p style="color:#7a6f68">Saved on my phone: ${mdl.join(", ")}</p>`:""}${(e.notes||[]).filter(n=>n.t||n.b).map(n=>`<p class="diary">${n.t?`<b>${esc(n.t)}</b><br>`:""}${esc(n.b||"").replace(/\n/g,"<br>")}</p>`).join("")}${e.diary?`<p class="diary">${esc(e.diary).replace(/\n/g,"<br>")}</p>`:""}</section>`}).join("");
+  return`<section><h2>${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</h2>${row("Mood",e.mood)}${row("Energy",e.energy&&e.energy+" of 5")}${g.length?`<p><b>Grateful for:</b> ${g.map(esc).join(" · ")}</p>`:""}${row("Grateful for",e.gfree)}${row("How I really feel",e.feel)}${p.length?`<p><b>Top 3:</b> ${p.map(x=>(x.d?"✓ ":"○ ")+esc(x.t)).join(" · ")}</p>`:""}${row("Prayer or intention",e.pray)}${h.length?`<p><b>Habits:</b> ${h.map(esc).join(" · ")}</p>`:""}${td.length?`<p><b>To-do:</b> ${td.map(x=>(x.d?"✓ ":"○ ")+esc(x.t)).join(" · ")}</p>`:""}${e.answer?`<p><b>${esc(PROMPTS[(doy(d)+(e.qo||0))%PROMPTS.length])}</b><br>${esc(e.answer).replace(/\n/g,"<br>")}</p>`:""}${im.length?`<p><b>3 things you did to improve:</b> ${im.map(esc).join(" · ")}</p>`:""}${row("Things I did to improve",e.ifree)}${e.tweet?`<p><b>Today in one tweet:</b> ‘${esc(e.tweet)}’</p>`:""}${mdl.length?`<p style="color:#7a6f68">Saved on my phone: ${mdl.join(", ")}</p>`:""}${(e.notes||[]).filter(n=>n.t||n.b).map(n=>`<p class="diary">${n.t?`<b>${esc(n.t)}</b><br>`:""}${esc(n.b||"").replace(/\n/g,"<br>")}</p>`).join("")}${e.diary?`<p class="diary">${esc(e.diary).replace(/\n/g,"<br>")}</p>`:""}</section>`}).join("");
  const wk=Object.keys(st.weeks).sort().map(k=>{const r=st.weeks[k];const d=fromKey(k);const L=WQ.map(([f,q])=>row(q,r[f])).join("")+[0,1,2].map(i=>r["f"+i]?`<p>Focus: ${esc(r["f"+i])}</p>`:"").join("");return L?`<section><h2>Week of ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</h2>${L}</section>`:""}).join("");
  const mo=Object.keys(st.months).sort().map(k=>{const r=st.months[k];return`<section><h2>${MONTHS[+k.slice(5)-1]} ${k.slice(0,4)} review</h2><p>${AREAS.map((a,i)=>`${a}: <b>${r["s"+i]||"–"}</b>`).join(" · ")}</p>${MQ.map(([f,q])=>row(q,r[f])).join("")}</section>`}).join("");
  return`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Little Things</title><style>body{font:16px/1.6 Georgia,serif;color:#2a2320;max-width:720px;margin:0 auto;padding:32px 20px}h1{color:${t[0]};font-size:36px;margin:0}h2{color:${t[1]};font-size:21px;border-bottom:1px solid #e9e0d6;padding-bottom:6px;margin-top:34px}.diary{background:#faf6f1;padding:12px 14px;border-left:3px solid ${t[0]}}section{break-inside:avoid-page}</style></head><body><h1>Little Things</h1><p style="font-style:italic;margin:0">The beauty of living is in the little details.</p>${st.user?`<p style="color:#7a6f68;margin:4px 0">@${esc(st.user)}</p>`:""}${st.word?`<p><i>My word: ${esc(st.word)}</i></p>`:""}<p style="color:#7a6f68">${ks.length} days written. Downloaded ${today().toDateString()}.</p>${st.letter&&today()>=END?`<h2>Your letter to the 2027 you</h2><p class="diary">${esc(st.letter).replace(/\n/g,"<br>")}</p>`:""}${body||"<p>No entries yet.</p>"}${wk?`<h1 style="margin-top:40px;font-size:28px">Weekly reviews</h1>${wk}`:""}${mo?`<h1 style="margin-top:40px;font-size:28px">Monthly reviews</h1>${mo}`:""}</body></html>`}
@@ -1462,7 +1462,7 @@ function persona(){const t=today();let from=addDays(t,-6);if(from<OPEN)from=new 
  if(pray>=4)P.push(["The Faithful One","Prayer and intention ran all through your week. You keep bringing everything back to God."]);
  if(avg>=4&&ea>=3.5)P.push(["The Bright Light","Good moods and good energy this week. You're in a glowing season, so enjoy it and share it."]);
  if(!P.length)P.push(E.length>=5?["The Faithful Show-Upper","You came back to your journal most days this week. Showing up is the hardest part, and you're doing it."]:["The Fresh Starter","You've started showing up for yourself. A few pages this week is a beginning, and beginnings matter."]);
- const n=Math.round((t-from)/864e5)+1,f=[`You wrote on ${E.length} of the last ${n} days.`];if(mv.length)f.push(`You felt mostly ${MOODS[5-Math.round(avg)][0].toLowerCase()}.`);if(top&&top[1]>=2)f.push(`The word you used most was “${top[0]}”.`);if(words)f.push(`You wrote about ${words} words.`);
+ const n=Math.round((t-from)/864e5)+1,f=[`You wrote on ${E.length} of the last ${n} days.`];if(mv.length)f.push(`You felt mostly ${MOODS[5-Math.round(avg)][0].toLowerCase()}.`);if(top&&top[1]>=2)f.push(`The word you used most was ‘${top[0]}’.`);if(words)f.push(`You wrote about ${words} words.`);
  return{t:P[0][0],d:P[0][1],f}}
 function renderIns(){if(!live()){$("#insights").innerHTML=`<div class="card" style="margin-top:14px"><h2>Your insights start on 1 January</h2><p class="lead" style="margin:0">Once you start writing, this page shows your streak, and every week, a description of who you've been based on what you wrote.</p></div>`;return}
  const total=Object.values(st.days).filter(hasEntry).length,s=streak(),sd=st.streakStart?fromKey(st.streakStart):null,p=persona();
@@ -1655,7 +1655,7 @@ const NOTES=["Small steps still move you forward.","You don't have to do it all 
 function homeHtml(){const t=today(),n=(st.user||st.name||"").split(" ")[0],q=NOTES[(t.getDate()+t.getMonth()*31)%NOTES.length];
  if(!live()){const d=Math.ceil((START-t)/864e5);return`<div class="card hwel"><small>Welcome${n?", @"+esc(n):""}</small><div class="q">${q}</div><p>${d} ${d==1?"day":"days"} until your 2027 journal begins.</p></div><button class="btn" data-goto="today" style="width:100%">Get ready for 2027</button><p class="hmenu-hint">Tap ☰ at the top left to find everything else.</p>`}
  const wn=wkNo(),w=wrote(key(t));
- return`<div class="card hwel"><small>Welcome back${n?", @"+esc(n):""}</small><div class="q">“${q}”</div><p>${w?"You've written today. Well done.":"Take ten quiet minutes for yourself today."}</p></div>
+ return`<div class="card hwel"><small>Welcome back${n?", @"+esc(n):""}</small><div class="q">‘${q}’</div><p>${w?"You've written today. Well done.":"Take ten quiet minutes for yourself today."}</p></div>
  <div class="card" style="padding:0"><div class="hwk2"><span>2027</span><b>Week ${wn} of 52</b><span>${today()<START?"Starts 1 Jan":(52-wn)+" to go"}</span></div><div class="hbar"><em style="width:${today()<START?0:Math.round(wn/52*100)}%"></em></div></div>
  <button class="btn" data-goto="today" style="width:100%">${w?"Open today's page":"Write today's page"}</button>
  <p class="hmenu-hint">Tap ☰ at the top left to find everything else.</p>`}
@@ -1747,7 +1747,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-newentry]"))new
 /* ===== v23: mantra for the year under the name in the menu ===== */
 const PEN='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 const _ra23=renderAv;renderAv=function(){_ra23();const u=$("#drwuser");if(!u)return;const m=(st.mantra||"").trim();
- u.innerHTML=m?`<button class="mtr" type="button" id="mtrb" aria-label="Edit your mantra"><span>“${esc(m)}”</span>${PEN}</button>`:`<button class="mtr empty" type="button" id="mtrb">${PEN} Write your mantra for 2027</button>`};
+ u.innerHTML=m?`<button class="mtr" type="button" id="mtrb" aria-label="Edit your mantra"><span>‘${esc(m)}’</span>${PEN}</button>`:`<button class="mtr empty" type="button" id="mtrb">${PEN} Write your mantra for 2027</button>`};
 document.addEventListener("click",e=>{if(!e.target.closest("#mtrb"))return;drawer(false);go("rev");setTimeout(()=>{const c=$("#mantracard");if(c){c.scrollIntoView({block:"center",behavior:"smooth"});const t=c.querySelector("textarea");setTimeout(()=>t&&t.focus({preventScroll:true}),400)}},150)});
 document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.s=="mantra")renderAv()});
 renderAv();
@@ -1987,7 +1987,7 @@ function renderJar(){st.jar=st.jar||[];const J=st.jar,n=J.length,el=$("#jar");if
 const _go31=go;go=function(v){_go31(v);if(v=="jar")renderJar()};
 document.addEventListener("click",e=>{const t=e.target;
  if(t.id=="jadd"){st.jar=st.jar||[];const v=$("#jin").value.trim();if(!v){$("#jin").focus();return}st.jar.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:v,ts:Date.now()});save(false);jarDrop=true;renderJar();toast("Dropped in your jar 💛");return}
- if(t.id=="jpick"){const J=st.jar||[];if(!J.length)return;const x=J[Math.floor(Math.random()*J.length)],d=new Date(x.ts);$("#jout").innerHTML=`<div class="jnote"><p>“${esc(x.t)}”</p><small>${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</small></div>`;t.textContent="Pick another ✨";return}
+ if(t.id=="jpick"){const J=st.jar||[];if(!J.length)return;const x=J[Math.floor(Math.random()*J.length)],d=new Date(x.ts);$("#jout").innerHTML=`<div class="jnote"><p>‘${esc(x.t)}’</p><small>${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</small></div>`;t.textContent="Pick another ✨";return}
  if(t.closest("#jall")){jarAll=!jarAll;renderJar();return}
  const dl=t.closest("[data-jdel]");if(dl){if(!confirm("Take this out of your jar?"))return;st.jar=st.jar.filter(x=>x.id!=dl.dataset.jdel);save(false);renderJar()}});
 (()=>{const c=document.createElement("style");c.textContent=`
@@ -2027,7 +2027,7 @@ function jarPick(){const J=st.jar||[];if(J.length<30)return;let i;do{i=Math.floo
  const b=$("#jbob");if(b){b.classList.remove("jshake");void b.offsetWidth;b.classList.add("jshake")}if(navigator.vibrate)navigator.vibrate([30,40,30]);
  let o=$("#jpo");if(!o){o=document.createElement("div");o.id="jpo";document.body.appendChild(o)}o.className="";o.innerHTML="";
  setTimeout(()=>{$("#jst")&&$("#jst").classList.add("hop");o.className="on";o.innerHTML=`<div class="jfly"></div>`},650);
- setTimeout(()=>{$("#jst")&&$("#jst").classList.remove("hop");o.innerHTML=`<div class="jcard"><small>From your jar</small><p>“${esc(x.t)}”</p><em>${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</em></div><div class="jpb"><button type="button" class="jpk" id="jagain">Shake again ✨</button><button type="button" class="jbk" id="jback">Back to my jar</button></div>`},1400)}
+ setTimeout(()=>{$("#jst")&&$("#jst").classList.remove("hop");o.innerHTML=`<div class="jcard"><small>From your jar</small><p>‘${esc(x.t)}’</p><em>${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</em></div><div class="jpb"><button type="button" class="jpk" id="jagain">Shake again ✨</button><button type="button" class="jbk" id="jback">Back to my jar</button></div>`},1400)}
 document.addEventListener("click",e=>{const t=e.target;
  if(t.id=="jdb"){const v=($("#jtxt").value||"").trim();if(!v){$("#jtxt").focus();return}st.jar=st.jar||[];const was=st.jar.length;st.jar.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:v,ts:Date.now()});save(false);jarNew=true;renderJar();
   if(was<30&&st.jar.length>=30&&!st.jarCel){st.jarCel=1;save(false);setTimeout(jarCelebrate,900)}else toast("Dropped in your jar 💛");return}
@@ -2401,6 +2401,73 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-y26]");if(
 function setIcons(){const t=(PAL[st.theme]?st.theme:"Burgundy").toLowerCase();const a=document.querySelector('link[rel="apple-touch-icon"]');if(a)a.href=`/icons/${t}-180.png`;const m=document.querySelector('link[rel="manifest"]');if(m&&!m.href.endsWith("/"+t+".webmanifest"))m.href=`/icons/${t}.webmanifest`}
 const _at40=applyTheme;applyTheme=function(){_at40.apply(this,arguments);try{setIcons()}catch(e){}};
 try{setIcons()}catch(e){}
+
+/* ===== v41: calmer Home, days kept, a message when you're done ===== */
+const keptDays=()=>Object.keys(st.days).filter(k=>hasEntry(st.days[k])).length;
+const greet=()=>{const h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"};
+const _hh41=homeHtml;homeHtml=function(){if(!live())return _hh41();const t=today(),n=(st.name||st.user||"").split(" ")[0],q=NOTES[(t.getDate()+t.getMonth()*31)%NOTES.length],k=keptDays(),w=wrote(key(t));
+ let h=`<div class="h2top"><div class="h2d">${DAYS[t.getDay()]}, ${t.getDate()} ${MONTHS[t.getMonth()]} ${t.getFullYear()}</div><h1 class="h2g">${greet()}${n?`,<br>${esc(n)}`:""}</h1></div>
+ <div class="h2c"><div class="h2ci"><b>${k}</b><span>${k==1?"day":"days"} kept so far</span><em>${k?"Every one counts ✨":"Your first page is waiting"}</em></div></div>
+ <div class="card h2t"><div class="h2k">Today's thought</div><div class="h2q">‘${q}’</div><button class="btn" data-goto="today" style="width:100%">${w?"Keep writing today":"Write down your thoughts"}</button></div>`;
+ return h};
+const _ys41=homeHtml;
+if(typeof Y26K!=="undefined"){homeHtml=function(){let h=_ys41();if(key(today())===Y26K&&live())h=h.replace('<div class="h2c">',`<div class="card y26c" style="margin-bottom:14px"><div class="y26k">Today only</div><h2>Say goodbye to 2026</h2><p>Four quick questions to close the year well.</p><button class="btn" type="button" style="width:100%" onclick="document.querySelector('[data-y26]').click()">Write my goodbye</button></div><div class="h2c">`);return h}}
+hsCard=function(){if(isApp()||IAB)return"";const later=+localStorage.getItem(HSK)||0;if(Date.now()-later<5*864e5)return"";
+ return`<details class="hsn2" id="hsn"><summary><span>📲</span>Add Little Things to your home screen<b>How</b></summary><p>${isIOS?"Tap <b>Share</b> at the bottom of your browser, then <b>Add to Home Screen</b>.":window._bip?`<button type="button" class="btn small" id="hsgo">Add it now</button>`:"Tap <b>⋮</b> at the top right of your browser, then <b>Add to Home screen</b>."}</p><button type="button" class="hsx" id="hsx" aria-label="Not now">×</button></details>`};
+const _rh41=renderHome;renderHome=function(){_rh41();const el=$("#home"),hs=$("#hsn");if(el&&hs&&!hs.classList.contains("hsn2")){hs.remove()}if(el&&hs&&hs.classList.contains("hsn2"))el.appendChild(hs)};
+
+/* the message after "I'm done for today" */
+const DM={
+ Amazing:["Look at you! Today deserves to be remembered. 🎉","What a day. Future you is going to love reading this.","This is the kind of day you'll want to come back to. Well done for keeping it.","Your joy is showing. Hold on to this feeling.","Days like this are proof that good things are happening for you.","Big smile energy today. You earned it.","Today was golden. Thank you for writing it down."],
+ Good:["A good day, kept safe. Well done.","Good days add up. This one's in the book now.","You showed up and wrote it down. That's how a beautiful year is built.","Quiet good days matter too. This one counts.","Another good page. Keep stacking them.","That sounded like a day to be grateful for.","Nicely done. Rest well tonight."],
+ Okay:["Not every day has to be big. You showed up, and that counts.","An okay day is still a day you lived. Thank you for keeping it.","Steady is good. You're doing better than you think.","Some days are just ordinary, and that's okay. Ordinary days hold little treasures too.","You wrote it down. That alone is a win.","Small steps are still steps. See you tomorrow.","Okay is allowed. Be kind to yourself tonight."],
+ Low:["Thank you for being honest today. Hard days are part of the story too.","Be gentle with yourself tonight. Tomorrow is a new page.","It's okay to not be okay. You still showed up, and that matters.","Low days don't last forever. You've made it through every hard day so far.","You don't have to fix everything tonight. Rest is allowed.","Writing it down takes courage. I'm proud of you for that.","One hard day doesn't undo how far you've come."],
+ Heavy:["That sounded like a lot to carry. You don't have to carry it alone. Is there someone you trust you can talk to today?","Heavy days are real. Please be soft with yourself, and reach out to someone who cares about you.","Thank you for putting some of it down on the page. Let someone you trust help you carry the rest.","You're not weak for feeling this. You're human. Talk to someone today, even just a little.","Rest if you can. Call or text someone who makes you feel safe.","This won't be the whole story. Hold on, and let people in."],
+ none:["Another page kept. Future you will be glad you wrote this.","Done for today. Thank you for showing up for yourself.","That's today, safely kept. See you tomorrow.","Every page you write is a gift to December you.","Well done. Ten quiet minutes, well spent.","Another little thing, remembered."]};
+const DK=[[/\b(promot|got the job|hired|passed|won|engaged|graduat|admission|approved|answered prayer|breakthrough|first client|got paid|birthday)/i,["Wait, that's big news! Congratulations. 🎉","This is a moment to celebrate. Well done!","Prayers answered, wins landing. Don't forget this feeling."],true],
+ [/\b(thank god|grateful|thankful|blessed|praise)/i,["A grateful heart is a beautiful thing. Thank you for noticing the good.","Gratitude looks good on you."],true],
+ [/\b(tired|exhausted|burnt out|burned out|drained|stressed)/i,["You sound tired. Please rest tonight. You've done enough for today.","Tired is a sign you've been carrying a lot. Rest is not a reward, it's a need."],false],
+ [/\b(exam|test|interview|deadline|presentation)/i,["You've prepared more than you realise. You've got this.","Whatever happens, you showed up and tried. That's brave."],false],
+ [/\b(miss (him|her|them|my)|grief|grieving|passed away|funeral|died)/i,["Missing someone is love with nowhere to go. Be gentle with yourself today.","Grief takes its own time. Thank you for writing through it."],false]];
+const DANGER=/\b(kill myself|end it all|end my life|suicid|don'?t want to (live|be alive|wake up)|want to die|hurt myself|self[- ]harm)/i;
+function dayText(o){let s="";(function r(x){if(!x)return;if(typeof x=="string")s+=" "+x;else if(Array.isArray(x))x.forEach(r);else if(typeof x=="object")Object.values(x).forEach(r)})(o);return s}
+function pickMsg(list,tag){const lk="lt-dm-"+tag;let last=[];try{last=JSON.parse(localStorage.getItem(lk)||"[]")}catch(e){}
+ const fresh=list.map((_,i)=>i).filter(i=>!last.includes(i));const pool=fresh.length?fresh:list.map((_,i)=>i);const i=pool[Math.floor(Math.random()*pool.length)];
+ last=[i,...last].slice(0,Math.min(list.length-1,4));try{localStorage.setItem(lk,JSON.stringify(last))}catch(e){}return list[i]}
+function doneMsg(){const d=day(),mood=d.mood||"none",txt=dayText(d);
+ if(DANGER.test(txt))return{h:"Please don't carry this alone",t:"What you wrote sounds really painful. Please reach out right now to someone you trust, or a local emergency or crisis line. You matter, and you deserve support today.",jar:false,danger:true};
+ if(mood!="Low"&&mood!="Heavy")for(const[re,l,j]of DK)if(re.test(txt))return{h:pickMsg(l,"k"+DK.findIndex(x=>x[0]===re)),t:"",jar:j};
+ if(mood=="Low"||mood=="Heavy"){for(const[re,l,j]of DK.slice(2))if(re.test(txt))return{h:pickMsg(l,"k"+DK.findIndex(x=>x[0]===re)),t:pickMsg(DM[mood],mood),jar:false}}
+ return{h:pickMsg(DM[mood]||DM.none,mood),t:"",jar:mood=="Amazing"||mood=="Good"}}
+function showDone(next){const m=doneMsg(),o=document.createElement("div");o.className="dmo";
+ o.innerHTML=`<div class="dmb${m.danger?" dmd":""}"><div class="dmi">${m.danger?"🤍":"✦"}</div><div class="dmk">Today is kept</div><h3>${m.h}</h3>${m.t?`<p>${m.t}</p>`:""}
+ ${m.jar?`<div class="dmj" hidden><textarea id="dmjt" rows="2" placeholder="The little win you want to remember…"></textarea><button type="button" class="btn" id="dmjgo">Drop it in the jar</button></div><button type="button" class="btn ghost" id="dmjar">✨ Add today to my gratitude jar</button>`:""}
+ <button type="button" class="dmc" id="dmclose">Close</button></div>`;
+ document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add("on"));
+ const close=()=>{o.classList.remove("on");setTimeout(()=>{o.remove();next()},220)};
+ o.addEventListener("click",e=>{if(e.target==o||e.target.id=="dmclose")close();
+  if(e.target.id=="dmjar"){e.target.hidden=true;o.querySelector(".dmj").hidden=false;$("#dmjt").focus()}
+  if(e.target.id=="dmjgo"){const v=($("#dmjt").value||"").trim();if(!v){$("#dmjt").focus();return}st.jar=st.jar||[];st.jar.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:v,ts:Date.now()});save();o.querySelector(".dmj").innerHTML=`<p class="dmok">Dropped in your jar ✓</p>`;setTimeout(close,900)}})}
+let dmPass=false;
+document.addEventListener("click",e=>{if(e.target.id!="savebtn"||dmPass)return;const d=day();if(!hasEntry(d)&&!d.media)return;e.stopImmediatePropagation();e.preventDefault();showDone(()=>{dmPass=true;$("#savebtn").click();dmPass=false})},true);
+(()=>{const c=document.createElement("style");c.textContent=`
+body[data-v=home] .hrow{display:none}
+.h2top{text-align:center;padding:6px 0 4px}.h2d{font-size:13.5px;opacity:.65}.h2g{font:600 31px/1.15 "Playfair Display",serif;margin:6px 0 0}
+.h2c{width:206px;height:206px;margin:22px auto 22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--pc) 10%,#fff) 70%);box-shadow:0 16px 40px color-mix(in srgb,var(--pc) 16%,transparent),inset 0 0 0 10px rgb(255 255 255/.6);display:grid;place-items:center}
+.h2ci{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 18px}.h2ci b{font:600 58px/1 "Playfair Display",serif}.h2ci span{font-size:14px;opacity:.7;margin-top:6px}.h2ci em{font-style:normal;font-size:12.5px;color:var(--pc);margin-top:6px}
+.h2t{padding:18px 20px}.h2k{font:600 11.5px "Outfit";letter-spacing:.13em;text-transform:uppercase;color:var(--pc)}.h2q{font:italic 500 21px/1.35 "Playfair Display",serif;margin:6px 0 16px}
+.hsn2{margin-top:14px;border-radius:16px;background:rgb(255 255 255/.55);padding:0 14px;position:relative}
+.hsn2 summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 26px 12px 0;font-size:13.5px;opacity:.85}.hsn2 summary::-webkit-details-marker{display:none}
+.hsn2 summary b{margin-left:auto;color:var(--pc);font-weight:600}.hsn2 p{margin:0 0 12px;font-size:13.5px}.hsn2 .hsx{position:absolute;right:8px;top:6px;font-size:20px}
+.dmo{position:fixed;inset:0;z-index:320;background:rgb(30 14 30/.45);display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;transition:opacity .22s}.dmo.on{opacity:1}
+.dmb{width:100%;max-width:380px;background:#fffaf7;border-radius:28px;padding:30px 24px 18px;text-align:center;transform:translateY(16px) scale(.97);transition:transform .25s cubic-bezier(.2,.8,.2,1)}.dmo.on .dmb{transform:none}
+.dmi{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--pc) 70%,#fff),var(--pc))}
+.dmk{font:600 11.5px "Outfit";letter-spacing:.14em;text-transform:uppercase;color:var(--pc)}
+.dmb h3{font:600 23px/1.3 "Playfair Display",serif;margin:8px 0 8px;color:var(--ink)}.dmb p{margin:0 0 6px;opacity:.78;line-height:1.55;font-size:15px}
+.dmb .btn{width:100%;margin-top:14px}.dmj textarea{width:100%;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--pc) 22%,transparent);border-radius:14px;padding:12px;font:400 15px "Outfit";margin-top:14px;resize:none;background:#fff}
+.dmok{color:#3f8a5a;font-weight:500;margin-top:14px!important}
+.dmc{border:0;background:none;font:500 15px "Outfit";color:var(--ink);opacity:.6;margin-top:12px;padding:8px 16px;cursor:pointer}
+.dmd .dmi{background:#6b6670}`;document.head.appendChild(c)})();
 
 boot();
 </script>

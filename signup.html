@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Little Things">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="/api/manifest">
+<link rel="manifest" href="/icons/burgundy.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2399,7 +2399,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-y26]");if(
  cur=new Date(2026,11,31);go("today");window.scrollTo(0,0);setTimeout(()=>{const o=$("#y26open");if(o)o.click()},250)},true);
 
 /* ===== v40: home screen icon in your journal colour ===== */
-function setIcons(){const t=(PAL[st.theme]?st.theme:"Burgundy").toLowerCase();const a=document.querySelector('link[rel="apple-touch-icon"]');if(a)a.href=`/icons/${t}-180.png`;const m=document.querySelector('link[rel="manifest"]');if(m&&!m.href.endsWith("t="+t))m.href=`/api/manifest?t=${t}`}
+function setIcons(){const t=(PAL[st.theme]?st.theme:"Burgundy").toLowerCase();const a=document.querySelector('link[rel="apple-touch-icon"]');if(a)a.href=`/icons/${t}-180.png`;const m=document.querySelector('link[rel="manifest"]');if(m&&!m.href.endsWith("/"+t+".webmanifest"))m.href=`/icons/${t}.webmanifest`}
 const _at40=applyTheme;applyTheme=function(){_at40.apply(this,arguments);try{setIcons()}catch(e){}};
 try{setIcons()}catch(e){}
 

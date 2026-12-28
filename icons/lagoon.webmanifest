@@ -1,0 +1,1 @@
+{"name": "Little Things", "short_name": "Little Things", "description": "Your 2027 journal", "start_url": "/signup", "scope": "/", "display": "standalone", "background_color": "#ebf6f2", "theme_color": "#ebf6f2", "icons": [{"src": "/icons/lagoon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icons/lagoon-512.png", "sizes": "512x512", "type": "image/png"}]}

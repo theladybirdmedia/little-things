@@ -2249,7 +2249,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window._bip
 const _rh38=renderHome;renderHome=function(){_rh38();const el=$("#home");if(!el)return;const h=hsCard();if(h){const t=document.createElement("div");t.innerHTML=h;const first=el.querySelector(".card");first?first.after(t.firstElementChild):el.prepend(t.firstElementChild)}};
 document.addEventListener("click",async e=>{if(e.target.closest("#hsx")){localStorage.setItem(HSK,String(Date.now()));const c=$("#hsn");if(c)c.remove();return}
  if(e.target.closest("#hsgo")&&window._bip){window._bip.prompt();try{await window._bip.userChoice}catch(x){}window._bip=null;renderHome()}});
-const _am38=addMedia;addMedia=async function(type,blob){const ok=await _am38(type,blob);if(ok&&!localStorage.getItem("lt-gal-told")){localStorage.setItem("lt-gal-told","1");setTimeout(()=>nDlg("Saved on this phone",`Your ${type=="photo"?"photos":type=="video"?"videos":"voice notes"} stay on this phone only, so they're private. Save the special ones to your gallery too, in case you ever change phones.`,"Got it"),600)}return ok};
+const _am38=addMedia;addMedia=async function(type,blob){const ok=await _am38(type,blob);if(ok&&type=="video"&&!localStorage.getItem("lt-vid-told")){localStorage.setItem("lt-vid-told","1");setTimeout(()=>nDlg("Saved on this phone","Your photos and voice notes are backed up to your account, but videos stay on this phone for now. Save the special ones to your gallery too, in case you ever change phones.","Got it"),600)}return ok};
 /* notes from two devices are combined, not replaced */
 document.addEventListener("input",e=>{const id=e.target.dataset&&(e.target.dataset.nb||e.target.dataset.nt);if(!id)return;const n=noteById(id);if(n)n.m=Date.now()},true);
 document.addEventListener("click",e=>{const d=e.target.closest&&e.target.closest("[data-ndel2]");if(d)window._ndelId=d.dataset.ndel2},true);
@@ -2502,6 +2502,20 @@ setInterval(()=>{if(ME&&DEK)mediaSync()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")setTimeout(mediaSync,2500)});
 window.addEventListener("online",()=>setTimeout(mediaSync,2000));
 (function wait(n){if(ME&&DEK){setTimeout(mediaSync,3000);return}if(n<120)setTimeout(()=>wait(n+1),1000)})(0);
+
+/* ===== v43: save photos and videos to your phone ===== */
+(()=>{const mk=(host,kind)=>{const h=$(host);if(!h||h.querySelector(".svph"))return;const b=document.createElement("button");b.type="button";b.className="svph";b.dataset.svk=kind;
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save to my phone';h.appendChild(b)};mk("#viewer","p");mk("#vview","v")})();
+async function saveToPhone(kind){const src=kind=="p"?$("#vimg").src:$("#vvv").currentSrc||$("#vvv").src;if(!src)return;
+ try{const blob=await (await fetch(src)).blob();const ty=blob.type||(kind=="p"?"image/jpeg":"video/mp4");const ext=/png/.test(ty)?"png":/webp/.test(ty)?"webp":/jpe?g/.test(ty)?"jpg":/quicktime/.test(ty)?"mov":/webm/.test(ty)?"webm":kind=="p"?"jpg":"mp4";
+  const name=`little-things-${key(cur)}-${Date.now().toString(36)}.${ext}`;const file=new File([blob],name,{type:ty});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name=="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast(kind=="p"?"Photo saved to your downloads":"Video saved to your downloads")}
+ catch(e){toast("Couldn't save this one. Try again.")}}
+document.addEventListener("click",e=>{const b=e.target.closest(".svph");if(!b)return;e.stopPropagation();e.preventDefault();saveToPhone(b.dataset.svk)},true);
+(()=>{const c=document.createElement("style");c.textContent=`
+.svph{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:12px 20px;background:#fff;color:#1d1416;font:500 15px "Outfit";box-shadow:0 8px 24px rgb(0 0 0/.3);cursor:pointer;white-space:nowrap}
+.svph svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}`;document.head.appendChild(c)})();
 
 boot();
 </script>

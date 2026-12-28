@@ -1,7 +1,7 @@
 // Little Things: a home-screen manifest in the journal colour the person picked.
 const T = { burgundy: "#ffe6da", blush: "#fff0e6", lavender: "#fdeee6", terracotta: "#fff0de", sage: "#f6f3df", forest: "#f3f6e4", navy: "#fff1dc", charcoal: "#f6f1ea", ocean: "#eaf4f7", lagoon: "#ebf6f2" };
 module.exports = (req, res) => {
-  let t = String((req.query && req.query.t) || "burgundy").toLowerCase();
+  let t = String(new URL(req.url, "http://x").searchParams.get("t") || "burgundy").toLowerCase();
   if (!T[t]) t = "burgundy";
   res.setHeader("content-type", "application/manifest+json");
   res.setHeader("cache-control", "public, max-age=3600");

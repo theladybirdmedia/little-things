@@ -2634,6 +2634,23 @@ function useSummary(){const D=Object.values(st.days||{}),cnt=f=>D.filter(f).leng
 async function usagePush(force){try{if(!FB||!ME)return;const t=key(today());if(!force&&st.usePushed==t)return;const{F,db}=FB;
  await F.setDoc(F.doc(db,"signups",ME.uid),{usage:useSummary(),usageAt:new Date().toISOString()},{merge:true});st.usePushed=t;save(false)}catch(e){}}
 setTimeout(usagePush,8000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")usagePush(true)});
+/* ===== v48: phone sizes, notes as the evening ===== */
+(()=>{document.querySelectorAll("#v-today .z3 .stop").forEach(s=>s.classList.add("gone"));
+ const n=document.querySelector("#v-today .nsimple");if(n&&!n.querySelector(".nlead")){const p=document.createElement("p");p.className="lead nlead";p.textContent="Store your memories, even the little ones.";n.prepend(p)}
+ const z3=document.querySelector("#v-today .z3");if(n&&z3&&n.parentNode!=z3)z3.appendChild(n);
+ const s=document.createElement("style");s.textContent=`@media (max-width:600px){
+ body{font-size:15px!important}
+ .stop h3{font-size:15.5px!important}
+ #v-today .zh h2{font-size:25px!important}
+ #v-today .zh p,.lead{font-size:13.5px!important}
+ #v-today .stop .v{font-size:16px!important}
+ .chip{font-size:13px!important;min-height:34px!important;padding:0 11px!important}
+ .lab{font-size:13px!important}
+ .stop{padding:14px 14px 12px!important}
+ .newnote{font-size:14px!important}
+ .glowb{font-size:15.5px!important}}
+ input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}
+ #v-today .z4{margin-top:0}#v-today .z3{padding-bottom:22px}`;document.head.appendChild(s)})();
 
 boot();
 </script>

@@ -2489,7 +2489,7 @@ let msDone={};try{msDone=JSON.parse(localStorage.getItem(MSK)||"{}")}catch(e){}
 const msMark=(id,v)=>{if(v)msDone[id]=1;else delete msDone[id];try{localStorage.setItem(MSK,JSON.stringify(msDone))}catch(e){}};
 const u8b64=u8=>{let s="";for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)};
 async function mAllLocal(){const d=await idb();return new Promise(res=>{const out=[];const c=d.transaction("items").objectStore("items").openCursor();c.onsuccess=()=>{const x=c.result;if(!x)return res(out);out.push(x.value);x.continue()};c.onerror=()=>res(out)})}
-async function shrinkPhoto(blob){try{const bm=await createImageBitmap(blob);const s=Math.min(1,1600/Math.max(bm.width,bm.height));if(s==1&&blob.size<500000)return blob;const cv=document.createElement("canvas");cv.width=Math.round(bm.width*s);cv.height=Math.round(bm.height*s);cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||blob),"image/jpeg",.82))}catch(e){return blob}}
+async function shrinkPhoto(blob){try{const bm=await createImageBitmap(blob);const s=Math.min(1,1200/Math.max(bm.width,bm.height));if(s==1&&blob.size<200000)return blob;const cv=document.createElement("canvas");cv.width=Math.round(bm.width*s);cv.height=Math.round(bm.height*s);cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||blob),"image/jpeg",.7))}catch(e){return blob}}
 async function msUp(it){const{F,db}=FB;const blob=it.type=="photo"?await shrinkPhoto(it.blob):it.blob;if(blob.size>8e6)return false;
  const iv=rnd(12),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},DEK,await blob.arrayBuffer()));const n=Math.ceil(c.length/MS_CH)||1;
  const base=F.doc(db,"users",ME.uid,"media",it.id);
@@ -2665,6 +2665,9 @@ setTimeout(usagePush,8000);document.addEventListener("visibilitychange",()=>{if(
  .glowb{font-size:15.5px!important}}
  input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}
  #v-today .z4{margin-top:0}#v-today .z3{padding-bottom:22px}`;document.head.appendChild(s)})();
+
+/* ===== v50: voice notes in speech quality ===== */
+(()=>{const M=window.MediaRecorder;if(!M||M.__lt)return;const W=function(stream,opts){opts=Object.assign({},opts||{});try{if(stream&&stream.getVideoTracks&&!stream.getVideoTracks().length&&!opts.audioBitsPerSecond)opts.audioBitsPerSecond=32000}catch(e){}return new M(stream,opts)};W.prototype=M.prototype;W.isTypeSupported=M.isTypeSupported?M.isTypeSupported.bind(M):()=>false;W.__lt=1;window.MediaRecorder=W})();
 
 boot();
 </script>

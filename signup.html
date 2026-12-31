@@ -2845,7 +2845,7 @@ document.addEventListener("click",async e=>{const t=e.target,id=t.id;
  const ch=t.closest("[data-gpwk] .chip");if(ch){const k=ch.parentNode.dataset.gpwk;(st.gpWk=st.gpWk||{})[k]={hit:ch.textContent};save(false);renderHome();return}
  const hc=t.closest("[data-gphit] .chip");if(hc){const k=hc.parentNode.dataset.gphit;st.gpMon=st.gpMon||{};st.gpMon[k]=Object.assign(st.gpMon[k]||{},{hit:hc.textContent});save(false);hc.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x==hc));return}
  const sn=t.closest("[data-gpseen]");if(sn){st.gpMon=st.gpMon||{};const k=sn.dataset.gpseen;st.gpMon[k]=Object.assign(st.gpMon[k]||{},{seen:1});save(false);renderHome();toast("Here's to a good month 💛");return}
- if(id=="gprg"||id=="gpri"){st.gprt=$("#gprt").value||"07:00";save(false);calAdd(id=="gprg"?"g":"i","Little Things: my goal steps for today","Open your journal and see today's little steps for your 2027 goals: "+JURL,st.gprt,true);return}
+ if(id=="gprg"||id=="gpri"){st.gprt=$("#gprt").value||"07:00";save(false);(typeof remAdd=="function"?remAdd:calAdd)(id=="gprg"?"g":"i","Little Things: my goal steps for today","Open your journal and see today's 3 little steps for your 2027 goals: "+JURL,st.gprt,true);return}
 });
 document.addEventListener("input",e=>{const t=e.target;
  if(t.dataset.gpf){gf()[t.dataset.gpf].focus=t.value;save(false);return}
@@ -2894,6 +2894,43 @@ const c=document.createElement("style");c.textContent=`
 .gpset{margin-top:16vh}.gpsetic{font-size:44px;margin-bottom:6px}.gpset .gprem{text-align:left}`;document.head.appendChild(c);
 })();
 
+/* ===== v56: streak is a choice, end-of-day warning, 5-hour grace period after midnight ===== */
+(()=>{const GH=5;
+const sOn=()=>!!st.streakStart;
+const runFrom=d=>{let n=0;while(key(d)>=st.streakStart&&hasEntry(st.days[key(d)])){n++;d=addDays(d,-1)}return n};
+function sState(){if(!sOn())return null;const now=new Date(),t=today(),y=addDays(t,-1);
+ if(hasEntry(st.days[key(t)]))return{k:"done",n:runFrom(t)};
+ if(now.getHours()<GH&&!hasEntry(st.days[key(y)])){const n=runFrom(addDays(y,-1));if(n>0){const end=new Date(t);end.setHours(GH,0,0,0);return{k:"grace",n,end,day:y}}}
+ const n=runFrom(y);if(n>0){const end=addDays(t,1);return{k:"risk",n,end}}
+ return{k:"none",n:0}}
+window.__sState=sState;
+streak=function(){const s=sState();return s?s.n:0};
+const left=end=>{const m=Math.max(0,Math.round((end-new Date())/6e4));return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m} min`};
+function skCard(){if(!live())return"";
+ if(!sOn()&&!st.streakNo)return`<div class="card skc"><div class="skk">🔥 Streaks</div><h2>Want to build a streak?</h2><p class="lead">Challenge yourself to show up every day. Each day you write something, your streak grows. If you miss a day, you get a 5-hour grace period after midnight.</p><button class="btn" type="button" id="skyes" style="width:100%">Start my streak</button><button type="button" class="sklater" id="skno">Not for me</button></div>`;
+ const s=sState();if(!s)return"";
+ if(s.k=="grace")return`<div class="skbar"><span class="ski">⏳</span><div class="skt"><b>Save your ${s.n}-day streak</b><small>There's still time. Write something for yesterday.</small></div><button type="button" id="sksave">Save it</button></div>`;
+ if(s.k=="risk"&&new Date().getHours()>=18)return`<div class="skbar"><span class="ski">🔥</span><div class="skt"><b>Don't lose your ${s.n}-day streak</b><small>Even 2 minutes today counts.</small></div><button type="button" id="skkeep">Write now</button></div>`;
+ return""}
+const _hh56=homeHtml;homeHtml=function(){const h=_hh56(),c=skCard();if(!c)return h;const i=h.indexOf('<div class="card');return i<0?h+c:h.slice(0,i)+c+h.slice(i)};
+const _sl56=streakLine;streakLine=function(){_sl56();const s=sState(),el=$("#streakline");if(el&&s&&s.k=="grace"&&key(cur)==key(s.day))el.textContent=`⏳ Writing here saves your ${s.n}-day streak`};
+const _ri56=renderIns;renderIns=function(){_ri56();const box=$("#insights");if(!box||!live())return;
+ if(sOn()){const r=box.querySelector("#srestart");if(r&&!box.querySelector("#skstop"))r.insertAdjacentHTML("afterend",`<button class="btn ghost small" id="skstop" type="button">Stop keeping a streak</button>`)}};
+document.addEventListener("click",e=>{const id=e.target.id;
+ if(id=="skyes"){st.streakStart=key(tday());delete st.streakNo;save(false);toast("Your streak starts today. You've got this 🔥");renderHome();return}
+ if(id=="skno"){st.streakNo=1;save(false);toast("No streak. You can start one anytime in Insights.");renderHome();return}
+ if(id=="skkeep"){cur=tday();go("today");scrollTo(0,0);return}
+ if(id=="sksave"){const s=sState();if(s&&s.day){cur=s.day;go("today");scrollTo(0,0)}return}
+ if(id=="skstop"){if(!confirm("Stop keeping a streak? Your current streak will end. You can start a new one anytime."))return;delete st.streakStart;st.streakNo=1;save(false);renderIns();toast("Streak turned off.");return}
+ if(id=="sstart"){delete st.streakNo;save(false)}});
+
+const c=document.createElement("style");c.textContent=`.skk{font:600 11px "Outfit";letter-spacing:.12em;text-transform:uppercase;color:var(--pc);margin-bottom:4px}
+.skc h2{margin:0 0 6px}.sklater{all:unset;display:block;margin:10px auto 0;font:500 14px "Outfit";opacity:.7;cursor:pointer}
+.skbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 10px 10px 14px;border-radius:16px;background:linear-gradient(150deg,#2a1d12,#3a2614);color:#f8eedd}
+.ski{font-size:20px;flex:none}.skt{flex:1;min-width:0}.skt b{display:block;font:600 14px/1.3 "Outfit";color:#fff}.skt small{display:block;font:400 12.5px/1.35 "Outfit";color:rgba(248,238,221,.78)}
+.skbar button{all:unset;cursor:pointer;flex:none;background:#f3c56b;color:#2a1d12;font:600 13px "Outfit";padding:8px 12px;border-radius:99px}
+#skstop{margin-left:8px}`;document.head.appendChild(c);
+})();
 boot();
 </script>
 </body>

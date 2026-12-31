@@ -2677,6 +2677,174 @@ document.addEventListener("click",e=>{const yc=e.target.closest&&e.target.closes
   const on=/stop/i.test(r.textContent);if(!b.dataset.h)b.dataset.h=b.innerHTML;b.classList.toggle("yrec",on);if(on)b.textContent="■ Stop · "+r.textContent.replace(/[^0-9:]/g,"");else if(b.innerHTML!=b.dataset.h)b.innerHTML=b.dataset.h;if(!on&&done)clearInterval(t);done=done||on};
  let done=false;const t=setInterval(sync,300);setTimeout(sync,350)},true);
 
+/* ===== v52: Goodbye 2026 stays open through January for anyone who hasn't done it ===== */
+(()=>{const _hh52=homeHtml,Y26END=new Date(2027,0,31);
+ const yN=()=>{const v=(st.days[Y26K]||{}).y26||{};return Y26.slice(0,4).filter(b=>(v[b.f]||"").trim()).length};
+ homeHtml=function(){let h=_hh52().replace(/<div class="card y26c"[\s\S]*?Write my goodbye<\/button><\/div>/g,"");
+  const t=today(),n=yN();if(!live()||key(t)<Y26K||t>Y26END||n>=4||(st.y26hide&&Date.now()<st.y26hide))return h;
+  const last=key(t)===Y26K;
+  const c=`<div class="card y26c y26h" style="margin-bottom:14px"><div class="y26k">${last?"The last day of the year":"It's not too late"}</div><h2>Say goodbye to 2026</h2>
+  <p>${last?"Four quick questions to close the year well.":"Close 2026 properly before this year gets busy. Four quick questions, saved to 31 December."}</p>
+  ${n?`<div class="y26bar"><i style="width:${n*25}%"></i></div><div class="y26n">${n} of 4 answered</div>`:""}
+  <button class="btn" type="button" style="width:100%" onclick="document.querySelector('[data-y26]').click()">${n?"Continue my goodbye":"Write my goodbye"}</button>
+  ${last?"":`<button type="button" class="y26later" id="y26later">Not now</button>`}</div>`;
+  return h.includes('<div class="h2c">')?h.replace('<div class="h2c">',c+'<div class="h2c">'):c+h};
+ document.addEventListener("click",e=>{if(e.target.id!="y26later")return;st.y26hide=Date.now()+3*864e5;save(false);renderHome()});
+ const c=document.createElement("style");c.textContent=`.y26later{all:unset;display:block;margin:10px auto 0;font:500 14px "Outfit";opacity:.7;cursor:pointer}`;document.head.appendChild(c)})();
+
+/* ===== v53: 2027 goal planner: one focus per area, AI plan, 3 steps a day, Saturday and monthly check-ins, morning reminder ===== */
+(()=>{
+const GA=YAREAS, MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const QN=["January to March","April to June","July to September","October to December"];
+const gp=()=>(st.gp=st.gp||{}), gf=()=>(st.gf=st.gf||{});
+const hasPlan=()=>GA.some(a=>gp()[a]&&gp()[a].months);
+const ymK=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+const pDay=()=>{const t=today();return t<START?new Date(START):t};
+async function gpApi(body){
+ if(window.__gpFake)return window.__gpFake(body);
+ if(!ME){throw new Error("signin")}
+ const tok=await ME.getIdToken();
+ const r=await fetch("/api/plan",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error(r.status==429?"busy":"ai");return r.json()}
+const gpErr=e=>toast(e.message=="signin"?"Sign in to build your plan.":e.message=="busy"?"Lots of people are planning right now. Try again in a minute.":"Something went wrong. Check your connection and try again.");
+
+/* which steps belong to a day */
+function wkdays(y,m){const L=[];for(let d=new Date(y,m,1);d.getMonth()==m;d=addDays(d,1)){const w=d.getDay();if(w&&w!=6)L.push(d.getDate())}return L}
+function areaSteps(a,d){const P=gp()[a];if(!P||!P.months)return[];const m=d.getMonth()+1,out=[];
+ const M=(P.months||[]).find(x=>+x.m==m);
+ if(M&&M.tasks&&M.tasks.length){const W=wkdays(d.getFullYear(),d.getMonth()),n=M.tasks.length,gap=Math.max(1,Math.floor(W.length/(n+1)));
+  M.tasks.forEach((t,j)=>{if(W[Math.min(W.length-1,(j+1)*gap-1)]==d.getDate())out.push({id:`${a}|o|${m}|${j}`,t,a})})}
+ (P.rhythm||[]).forEach((r,j)=>{if((r.days||[]).includes(d.getDay())&&m>=(+r.from||1)&&m<=(+r.to||12))out.push({id:`${a}|r|${j}`,t:r.task,a})});
+ return out}
+function todayPicks(d){const L=GA.filter(a=>gp()[a]&&gp()[a].months);if(!L.length)return[];const n=Math.floor((d-START)/864e5),start=((n*3)%L.length+L.length)%L.length,out=[];
+ for(let i=0;i<L.length&&out.length<3;i++){const a=L[(start+i)%L.length],s=areaSteps(a,d);if(s.length)out.push(s[0])}return out}
+const doneMap=d=>{st.gpDone=st.gpDone||{};const k=key(d);return st.gpDone[k]=st.gpDone[k]||{}};
+const isDone=(d,id)=>!!(st.gpDone&&st.gpDone[key(d)]&&st.gpDone[key(d)][id]);
+function stepRow(s,d,showArea){const dn=isDone(d,s.id);return`<div class="gprow${dn?" dn":""}"><div class="gpt">${showArea?`<span class="gptag" data-gpa="${s.a}">${s.a}</span>`:""}<b>${esc(s.t)}</b></div><button type="button" class="gpck${dn?" on":""}" data-gpdone="${esc(s.id)}" aria-label="Done"></button></div>`}
+/* progress per month, counted from ticked steps */
+function monthProg(a,m){let all=0,dn=0;const y=2027;for(let d=new Date(y,m-1,1);d.getMonth()==m-1;d=addDays(d,1)){areaSteps(a,d).forEach(s=>{all++;if(isDone(d,s.id))dn++})}return[dn,all]}
+
+/* ---------- Home: today's 3, Saturday check-in, new month ---------- */
+function gpHome(){if(!hasPlan()||!live())return"";const d=pDay(),P=todayPicks(d);let h="";
+ const mk=ymK(d),Mo=(st.gpMon=st.gpMon||{})[mk]||{};
+ if(d.getDate()<=7&&!(d.getMonth()==0)&&!Mo.seen){const lm=MN[(d.getMonth()+11)%12],pk=ymK(new Date(d.getFullYear(),d.getMonth()-1,1)),Pm=st.gpMon[pk]||{};
+  h+=`<div class="card gpc gpmon"><div class="gpk">New month ✨</div><h2>Hello, ${MN[d.getMonth()]}</h2><p class="lead">Here's what this month looks like for each goal.</p>
+  ${GA.filter(a=>gp()[a]&&gp()[a].months).map(a=>{const M=(gp()[a].months||[]).find(x=>+x.m==d.getMonth()+1);return M?`<div class="gprow"><div class="gpt"><span class="gptag">${a}</span><b>${esc(M.objective)}</b></div></div>`:""}).join("")}
+  <h3 class="gph3">Did you hit ${lm}'s targets?</h3><div class="gpchips" data-gphit="${pk}">${["Yes","Almost","Not yet"].map(v=>`<button type="button" class="chip${Pm.hit==v?" on":""}">${v}</button>`).join("")}</div>
+  <textarea class="gples" data-gples="${pk}" rows="2" placeholder="One thing ${lm} taught you…">${esc(Pm.lesson||"")}</textarea>
+  <button type="button" class="btn" style="width:100%;margin-top:10px" data-gpseen="${mk}">Start ${MN[d.getMonth()]}</button></div>`}
+ if(P.length){const n=P.filter(s=>isDone(d,s.id)).length;
+  h+=`<div class="card gpc" id="gptoday"><div class="gpk">Your goals today</div><p class="lead" style="margin:2px 0 6px">${n==P.length?"All done. Little steps, big year ✨":"Small steps from "+P.length+" areas. That's all for today."}</p>${P.map(s=>stepRow(s,d,true)).join("")}</div>`}
+ if(d.getDay()==6){const wk=key(d),W=(st.gpWk=st.gpWk||{})[wk]||{};
+  h+=`<div class="card gpc"><div class="gpk">Saturday check-in</div><h2>Did you keep up with this week's steps?</h2><div class="gpchips" data-gpwk="${wk}">${["Yes","Almost","Not yet"].map(v=>`<button type="button" class="chip${W.hit==v?" on":""}">${v}</button>`).join("")}</div>
+  ${W.hit?`<p class="gpreply">${W.hit=="Yes"?"So proud of you 💛 Keep the rhythm going next week.":W.hit=="Almost"?"That's still progress 💛 Next week starts fresh, and missed steps don't pile up.":"That's okay. A new week starts on Monday, and your plan is still here for you."}</p>`:""}</div>`}
+ return h}
+
+/* ---------- Planner page card ---------- */
+function gpCard(){const any=hasPlan(),Y=st.yg||{},wrote=GA.some(a=>(Y[a]||[]).some(x=>x&&x.t&&x.t.trim()));
+ if(!any)return`<div class="card gpc gpintro"><div class="gpk">New ✨</div><h2>Turn your goals into a plan</h2><p class="lead">Write your goals below. Little Things will pick one focus for each area, then break it into months and small daily steps.</p><button type="button" class="btn" style="width:100%" id="gpstart" ${wrote?"":"disabled"}>${wrote?"Plan my goals":"Write a goal below first"}</button></div>`;
+ return`<div class="card gpc"><div class="gpk">My plan</div><h2>Your 2027 goals</h2>${GA.filter(a=>gp()[a]&&gp()[a].months).map(a=>{const[dn,all]=monthProg(a,pDay().getMonth()+1);return`<button type="button" class="gpgo" data-gpa="${a}"><span><span class="gptag">${a}</span><b>${esc(gf()[a].focus)}</b></span><i>›</i></button>`}).join("")}
+ <button type="button" class="btn ghost small" id="gpstart" style="margin-top:10px">Change my focus goals</button>${remHtml()}</div>`}
+function remHtml(){return`<div class="gprem"><b>Morning reminder</b><p class="lead" style="margin:2px 0 8px">Get a nudge on your phone every morning to do your steps.</p><div class="hrow2"><input type="time" id="gprt" value="${st.gprt||"07:00"}" aria-label="Reminder time"><button class="btn ghost small" id="gprg">Google Calendar</button><button class="btn ghost small" id="gpri">iPhone</button></div></div>`}
+
+/* ---------- full-screen planner ---------- */
+let gv={s:"focus"};
+function gpOpen(s){gv=s||gv;let o=$("#gpo");if(!o){o=document.createElement("div");o.id="gpo";document.body.appendChild(o)}o.innerHTML=gpScreen();document.body.classList.add("nfocus");o.scrollTop=0}
+function gpClose(){const o=$("#gpo");if(o)o.remove();document.body.classList.remove("nfocus");try{renderRev()}catch(e){}try{renderHome()}catch(e){}}
+const back=`<div class="gptop"><button type="button" class="nback" id="gpx">‹ Back</button></div>`;
+function gpScreen(){
+ if(gv.s=="load")return`${back}<div class="gpload"><div class="gpspin"></div><h2>${esc(gv.title||"Building your plan…")}</h2><div class="gplines">${(gv.lines||[]).map(l=>`<p class="${l.on?"on":""}">${l.on?"✓ ":""}${esc(l.t)}</p>`).join("")}</div></div>`;
+ if(gv.s=="focus"){const F=gf();return`${back}<div class="gpk">My 2027 planner</div><h1>One focus for each area</h1><p class="lead">So you're not carrying ${gv.count||"all your"} goals at once. Change any of them to say it your way.</p>
+  ${GA.filter(a=>F[a]&&F[a].focus).map(a=>{const f=F[a],Y=(st.yg||{})[a]||[],rest=Y.filter((x,i)=>x&&x.t&&x.t.trim()&&!(f.parts||[]).includes(i));
+   return`<div class="gpf"><span class="gptag">${a}</span>${gv.edit==a?`<textarea class="gpfin" data-gpf="${a}" rows="2">${esc(f.focus)}</textarea><button type="button" class="edit" data-gpfok="${a}">Done</button>`:`<div class="gpfr"><b>${esc(f.focus)}</b><button type="button" class="edit" data-gpfe="${a}">Edit</button></div>`}
+   ${rest.length?`<p class="gpalso">Also this year: ${rest.map(x=>esc(x.t)).join(" · ")}</p>`:""}</div>`}).join("")}
+  <button type="button" class="btn" style="width:100%;margin-top:6px" id="gpbuild">Build my plan ✨</button><p class="gpsm">You can change your plan anytime.</p>`}
+ if(gv.s=="goal"){const a=gv.a,P=gp()[a],d=pDay(),m=d.getMonth()+1,q=Math.ceil(m/3),M=(P.months||[]).find(x=>+x.m==m),Q=(P.quarters||[]).find(x=>+x.q==q),S=areaSteps(a,d),[dn,all]=monthProg(a,m);
+  return`${back}<div class="gpk">${a}</div><h1>${esc(gf()[a].focus)}</h1>${P.summary?`<p class="lead">${esc(P.summary)}</p>`:""}
+  <div class="card gpc"><div class="gpk">Today</div>${S.length?S.map(s=>stepRow(s,d,false)).join(""):`<p class="lead" style="margin:4px 0 0">Nothing for this goal today. Rest, or get ahead if you like.</p>`}</div>
+  ${M?`<div class="card gpc"><div class="gpk">${MN[m-1]}</div><h2>${esc(M.objective)}</h2>${all?`<div class="gpbar"><i style="width:${Math.round(dn/all*100)}%"></i></div><small class="gpsm2">${dn} of ${all} steps done this month</small>`:""}${M.progress?`<p class="gpsm2" style="margin-top:6px">Done looks like: ${esc(M.progress)}</p>`:""}</div>`:""}
+  ${Q?`<div class="card gpc"><div class="gpk">By the end of ${MN[q*3-1]}</div>${(Q.milestones||[]).map(x=>`<div class="gpms">${esc(x)}</div>`).join("")}${Q.measure?`<p class="gpsm2">You'll know by: ${esc(Q.measure)}</p>`:""}</div>`:""}
+  <button type="button" class="btn" style="width:100%" id="gpyear">See the whole year</button>
+  <button type="button" class="btn ghost" style="width:100%;margin-top:10px" id="gpchg">Change my plan</button>`}
+ if(gv.s=="year"){const a=gv.a,P=gp()[a];return`<div class="gptop"><button type="button" class="nback" data-gpa="${a}">‹ Back</button></div><div class="gpk">${a}</div><h1>Your whole year</h1>
+  ${(P.quarters||[]).map(Q=>`<details class="gpq"${Math.ceil((pDay().getMonth()+1)/3)==+Q.q?" open":""}><summary><b>${QN[(+Q.q||1)-1]}</b><small>${esc(Q.objective||"")}</small></summary>
+   ${(P.months||[]).filter(M=>Math.ceil(+M.m/3)==+Q.q).map(M=>`<div class="gpmo"><b>${MN[+M.m-1]}</b> · ${esc(M.objective)}${(M.tasks||[]).length?`<ul>${M.tasks.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}</div>`).join("")}</details>`).join("")}
+  ${(P.rhythm||[]).length?`<div class="card gpc"><div class="gpk">Your rhythm</div>${P.rhythm.map(r=>`<div class="gpms">${esc(r.task)} <small>· ${(r.days||[]).map(x=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x]).join(", ")}</small></div>`).join("")}</div>`:""}`}
+ if(gv.s=="chg"){const a=gv.a;return`<div class="gptop"><button type="button" class="nback" data-gpa="${a}">‹ Back</button></div><div class="gpk">${a}</div><h1>Change my plan</h1><p class="lead">Say your goal the way you want it, then make a fresh plan.</p>
+  <textarea class="gpfin" id="gpcf" rows="3">${esc(gf()[a].focus)}</textarea><button type="button" class="btn" style="width:100%;margin-top:12px" id="gpre">Make a new plan</button>`}
+ return""}
+async function buildFocus(){const Y=st.yg||{},areas=GA.map(a=>({area:a,goals:(Y[a]||[]).map(x=>(x&&x.t||"").trim())})).filter(x=>x.goals.some(Boolean));
+ if(!areas.length){toast("Write at least one goal first.");return}
+ gpOpen({s:"load",title:"Reading your goals…",lines:[]});
+ try{const r=await gpApi({mode:"focus",areas,today:key(today())});const F=gf();
+  (r.areas||[]).forEach(x=>{if(GA.includes(x.area)&&x.focus)F[x.area]={focus:String(x.focus).slice(0,200),parts:(x.parts||[]).map(Number)}});save(false);
+  gpOpen({s:"focus",count:areas.reduce((s,x)=>s+x.goals.filter(Boolean).length,0)})}catch(e){gpClose();gpErr(e)}}
+async function buildPlans(list){const F=gf(),lines=list.map(a=>({t:a,on:false}));gpOpen({s:"load",title:"Building your plan…",lines});let ok=0;
+ for(const L of lines){const a=L.t,Y=(st.yg||{})[a]||[];
+  try{const P=await gpApi({mode:"plan",area:a,goal:F[a].focus,parts:(F[a].parts||[]).map(i=>(Y[i]||{}).t).filter(Boolean),today:key(today())});
+   if(P&&P.months){gp()[a]=Object.assign(P,{at:Date.now()});ok++;save(false)}}catch(e){if(e.message=="signin"){gpClose();gpErr(e);return}}
+  L.on=true;gpOpen({s:"load",title:"Building your plan…",lines})}
+ if(!ok){gpClose();gpErr(new Error("ai"));return}
+ gpClose();toast("Your plan is ready 💛");}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{const t=e.target,id=t.id;
+ if(id=="gpstart"){if(hasPlan()&&GA.some(a=>gf()[a]))gpOpen({s:"focus"});else buildFocus();return}
+ if(id=="gpx"){gpClose();return}
+ const fe=t.closest("[data-gpfe]");if(fe){gv.edit=fe.dataset.gpfe;gpOpen(gv);const x=$(".gpfin");if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}return}
+ const fo=t.closest("[data-gpfok]");if(fo){gv.edit=null;gpOpen(gv);return}
+ if(id=="gpbuild"){const L=GA.filter(a=>gf()[a]&&gf()[a].focus);const changed=L.filter(a=>!gp()[a]||gp()[a].goal!==gf()[a].focus);
+  const go=changed.length?changed:L;go.forEach(a=>{if(gp()[a])gp()[a].goal=gf()[a].focus});await buildPlans(go);go.forEach(a=>{if(gp()[a])gp()[a].goal=gf()[a].focus});save(false);return}
+ const ga=t.closest("[data-gpa]");if(ga&&!t.closest("#gptoday .gpck")){if(gp()[ga.dataset.gpa]&&gp()[ga.dataset.gpa].months){gpOpen({s:"goal",a:ga.dataset.gpa});return}}
+ if(id=="gpyear"){gpOpen({s:"year",a:gv.a});return}
+ if(id=="gpchg"){gpOpen({s:"chg",a:gv.a});return}
+ if(id=="gpre"){const a=gv.a,v=($("#gpcf").value||"").trim();if(!v)return;gf()[a].focus=v;gf()[a].parts=[];save(false);await buildPlans([a]);gpOpen({s:"goal",a});return}
+ const dn=t.closest("[data-gpdone]");if(dn){const d=pDay(),M=doneMap(d),k=dn.dataset.gpdone;if(M[k])delete M[k];else M[k]=1;save(false);
+  st.use=st.use||{};st.use.planner=(st.use.planner||0)+1;
+  if($("#gpo")&&gv.s=="goal")gpOpen(gv);else renderHome();
+  const P=todayPicks(d);if(M[k]&&P.length&&P.every(s=>isDone(d,s.id)))toast("All done today. Well done 💛");return}
+ const ch=t.closest("[data-gpwk] .chip");if(ch){const k=ch.parentNode.dataset.gpwk;(st.gpWk=st.gpWk||{})[k]={hit:ch.textContent};save(false);renderHome();return}
+ const hc=t.closest("[data-gphit] .chip");if(hc){const k=hc.parentNode.dataset.gphit;st.gpMon=st.gpMon||{};st.gpMon[k]=Object.assign(st.gpMon[k]||{},{hit:hc.textContent});save(false);hc.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x==hc));return}
+ const sn=t.closest("[data-gpseen]");if(sn){st.gpMon=st.gpMon||{};const k=sn.dataset.gpseen;st.gpMon[k]=Object.assign(st.gpMon[k]||{},{seen:1});save(false);renderHome();toast("Here's to a good month 💛");return}
+ if(id=="gprg"||id=="gpri"){st.gprt=$("#gprt").value||"07:00";save(false);calAdd(id=="gprg"?"g":"i","Little Things: my goal steps for today","Open your journal and see today's little steps for your 2027 goals: "+JURL,st.gprt,true);return}
+});
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.dataset.gpf){gf()[t.dataset.gpf].focus=t.value;save(false);return}
+ if(t.dataset.gples){st.gpMon=st.gpMon||{};const k=t.dataset.gples;st.gpMon[k]=Object.assign(st.gpMon[k]||{},{lesson:t.value});save(false)}});
+
+/* ---------- hook into Home and the planner page ---------- */
+const _gh53=goalsHtml;goalsHtml=function(){return gpCard()+_gh53()};
+const _hh53=homeHtml;homeHtml=function(){const h=_hh53(),g=gpHome();if(!g)return h;
+ const i=h.indexOf('<div class="card');return i<0?h+g:h.slice(0,i)+g+h.slice(i)};
+window.__gp={todayPicks,areaSteps,gpOpen};
+const c=document.createElement("style");c.textContent=`
+#gpo{position:fixed;inset:0;z-index:150;background:var(--bg,#faf6f1);background:linear-gradient(var(--d1,#f3f6e4),#fff 70%);overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 18px 40px}
+#gpo h1{font:500 26px/1.2 "Playfair Display",serif;margin:6px 0 6px}
+.gptop{position:sticky;top:0;padding:4px 0 10px;z-index:2}.gptop .nback{all:unset;cursor:pointer;font:500 15px "Outfit";color:var(--ink)}
+.gpk{font:600 11px "Outfit";letter-spacing:.12em;text-transform:uppercase;color:var(--pc);margin-bottom:4px}
+.gptag{display:inline-block;font:600 10px "Outfit";letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--pc) 12%,transparent);color:var(--pc);margin-bottom:4px;cursor:pointer}
+.gprow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.gprow:first-of-type{border-top:0}
+.gpt{flex:1;min-width:0}.gpt b{display:block;font:500 15px/1.35 "Outfit"}.gprow.dn b{text-decoration:line-through;color:var(--mute)}
+.gpck{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;flex:none;transition:.2s}
+.gpck.on{background:var(--pc);box-shadow:none}.gpck.on:after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.gpf{padding:12px 0;border-top:1px solid var(--line)}.gpf:first-of-type{border-top:0}.gpfr{display:flex;gap:10px;align-items:flex-start}.gpfr b{flex:1;font:500 15.5px/1.4 "Outfit"}
+.gpf .edit,.gpfr .edit{all:unset;cursor:pointer;font:500 13px "Outfit";color:var(--pc);padding:2px 0}
+.gpfin{width:100%;box-sizing:border-box;font:400 16px/1.4 "Outfit";border-radius:14px;padding:10px 12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);resize:none;margin:4px 0 6px}
+.gpalso{font-size:13px;color:var(--mute);margin:4px 0 0}.gpsm{text-align:center;font-size:13px;color:var(--mute);margin:10px 0 0}.gpsm2{font-size:13px;color:var(--mute)}
+.gpload{text-align:center;margin-top:24vh}.gpspin{width:50px;height:50px;border-radius:50%;border:3px solid color-mix(in srgb,var(--pc) 18%,transparent);border-top-color:var(--pc);animation:gpsp 1s linear infinite;margin:0 auto 18px}@keyframes gpsp{to{transform:rotate(360deg)}}
+.gplines p{margin:6px 0;color:var(--mute)}.gplines p.on{color:var(--ink)}
+.gpbar{height:8px;border-radius:9px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden;margin:8px 0 4px}.gpbar i{display:block;height:100%;background:var(--pc);border-radius:9px}
+.gpms{padding:7px 0 7px 18px;position:relative;font-size:15px}.gpms:before{content:"";position:absolute;left:2px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--pc)}
+.gpgo{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 0;border-top:1px solid var(--line)}.gpgo:first-of-type{border-top:0}.gpgo>span{flex:1}.gpgo b{display:block;font:500 15px/1.35 "Outfit"}.gpgo i{font-style:normal;font-size:20px;color:var(--mute)}
+.gpq{background:rgba(255,255,255,.72);border-radius:20px;padding:14px 16px;margin:0 0 10px}.gpq summary{list-style:none;cursor:pointer}.gpq summary::-webkit-details-marker{display:none}.gpq summary b{display:block;font:500 17px "Playfair Display",serif}.gpq summary small{color:var(--mute)}
+.gpmo{padding:10px 0 0;font-size:14.5px}.gpmo ul{margin:4px 0 0;padding-left:18px;color:var(--mute);font-size:13.5px}
+.gpchips{display:flex;gap:8px;margin-top:10px}.gpchips .chip{flex:1;justify-content:center}.gpchips .chip.on{background:var(--ink);color:#fff}
+.gpreply{margin:12px 0 0;padding:11px 13px;border-radius:14px;background:color-mix(in srgb,var(--pc) 9%,transparent);font-size:14.5px}
+.gph3{font:500 17px "Playfair Display",serif;margin:14px 0 0}.gples{width:100%;box-sizing:border-box;margin-top:10px;font:400 16px "Outfit";border-radius:14px;padding:10px 12px;border:1.5px solid var(--line);resize:none}
+.gprem{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.gprem .hrow2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#gpstart[disabled]{opacity:.5}`;document.head.appendChild(c);
+})();
+
 boot();
 </script>
 </body>

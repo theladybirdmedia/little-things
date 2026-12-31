@@ -48,7 +48,7 @@ For each area, decide how their goals fit together, and never drop a goal:
 3. Goals that have nothing to do with each other (for example a new job and learning French): keep them as separate goals.
 Each goal you return must be specific, in their own words where possible, and under 14 words.
 Return JSON: {"areas":[{"area":"Finance","goals":[{"goal":"...","parts":[0,1]}]}]}
-"parts" lists which of their goals (0, 1, 2) each returned goal covers. Every goal they wrote must appear in exactly one "parts" list.}`;
+"parts" lists which of their goals (0, 1, 2) each returned goal covers. Every goal they wrote must appear in exactly one "parts" list.`;
   }
   if (b.mode === "questions") return `${STYLE}
 

@@ -2748,7 +2748,7 @@ function gpCard(){const any=hasPlan(),Y=st.yg||{},wrote=GA.some(a=>(Y[a]||[]).so
  if(!any)return"";
  return`<div class="card gpc"><div class="gpk">My plan</div><h2>Your 2027 goals</h2>${UL().map(a=>{const[dn,all]=monthProg(a,pDay().getMonth()+1);return`<button type="button" class="gpgo" data-gpa="${a}"><span><span class="gptag">${ar(a)}</span><b>${esc(gf()[a].focus)}</b></span><i>›</i></button>`}).join("")}
  <button type="button" class="btn ghost small" id="gpquart" style="margin-top:10px">See this season's targets</button>${remHtml()}</div>`}
-function remHtml(){return`<div class="gprem"><b>Morning reminder</b><p class="lead" style="margin:2px 0 8px">Get a nudge on your phone every morning to do your steps.</p><div class="hrow2"><input type="time" id="gprt" value="${st.gprt||"07:00"}" aria-label="Reminder time"><button class="btn ghost small" id="gprg">Google Calendar</button><button class="btn ghost small" id="gpri">iPhone</button></div></div>`}
+function remHtml(){if(window.__pushCard)return window.__pushCard();return`<div class="gprem"><b>Morning reminder</b><p class="lead" style="margin:2px 0 8px">Get a nudge on your phone every morning to do your steps.</p><div class="hrow2"><input type="time" id="gprt" value="${st.gprt||"07:00"}" aria-label="Reminder time"><button class="btn ghost small" id="gprg">Google Calendar</button><button class="btn ghost small" id="gpri">iPhone</button></div></div>`}
 
 /* ---------- full-screen planner ---------- */
 let gv={s:"focus"};
@@ -2861,7 +2861,7 @@ const _gh53=goalsHtml;goalsHtml=function(){let h=_gh53();
 document.addEventListener("focusin",e=>{const t=e.target;if(!t.dataset||!t.dataset.yg||!/\|2$/.test(t.dataset.yg))return;const n=document.querySelector(`[data-gpopt="${t.dataset.yg.split("|")[0]}"]`);if(n)n.classList.add("on")});
 const _hh53=homeHtml;homeHtml=function(){const h=_hh53(),g=gpHome();if(!g)return h;
  const i=h.indexOf('<div class="card');return i<0?h+g:h.slice(0,i)+g+h.slice(i)};
-window.__gp={todayPicks,areaSteps,gpOpen};
+window.__gp={todayPicks,areaSteps,gpOpen:s=>gpOpen(s)};
 const c=document.createElement("style");c.textContent=`
 #gpo{position:fixed;inset:0;z-index:150;background:var(--bg,#faf6f1);background:linear-gradient(var(--d1,#f3f6e4),#fff 70%);overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 18px 40px}
 #gpo h1{font:500 26px/1.2 "Playfair Display",serif;margin:6px 0 6px}
@@ -2933,6 +2933,40 @@ const c=document.createElement("style");c.textContent=`.skk{font:600 11px "Outfi
 .ski{font-size:20px;flex:none}.skt{flex:1;min-width:0}.skt b{display:block;font:600 14px/1.3 "Outfit";color:#fff}.skt small{display:block;font:400 12.5px/1.35 "Outfit";color:rgba(248,238,221,.78)}
 .skbar button{all:unset;cursor:pointer;flex:none;background:#f3c56b;color:#2a1d12;font:600 13px "Outfit";padding:8px 12px;border-radius:99px}
 #skstop{margin-left:8px}`;document.head.appendChild(c);
+})();
+/* ===== v57: morning push notifications ===== */
+(()=>{const VAPID="BMAEID4_AIJEHcjKOQhpAFRIwRPNo9nVRSAJjwOZTekSCazUPmE-y3sy1OidzEh1L5rGZ4EZ8HpEM8_WrrqQybs";
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=()=>!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+const can=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const P=()=>(st.push=st.push||{});
+const hr=h=>`${(h%12)||12}:00 ${h<12?"AM":"PM"}`;
+const sel=h=>`<select id="pushhr" aria-label="Reminder time">${[5,6,7,8,9,10,11,12,18,19,20,21].map(x=>`<option value="${x}"${x==h?" selected":""}>${hr(x)}</option>`).join("")}</select>`;
+const u8=b=>{const p="=".repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+async function api(body){if(!ME)throw new Error("signin");const t=await ME.getIdToken();const r=await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(body)});if(!r.ok)throw new Error("api");return r.json()}
+window.__pushCard=function(){const p=P(),h=p.hour||7;
+ if(p.on&&can()&&Notification.permission=="granted")return`<div class="pushc on"><div class="pushk">🔔 Morning reminder is on</div><p class="lead" style="margin:2px 0 10px">You'll get a little nudge every day around ${hr(h)}.</p><div class="pushrow"><span>Change time</span>${sel(h)}</div><button type="button" class="pushoff" id="pushoff">Turn off</button></div>`;
+ if(can()&&(!iOS||standalone()))return`<div class="pushc"><div class="pushk">Daily reminder</div><h3>Get a nudge every morning</h3><p class="lead" style="margin:2px 0 10px">A notification on your phone when your little steps for the day are ready.</p><div class="pushrow"><span>Remind me at</span>${sel(h)}</div><button type="button" class="btn" id="pushon" style="width:100%;margin-top:10px">Allow notifications</button></div>`;
+ if(iOS&&!standalone())return`<div class="pushc"><div class="pushk">Daily reminder</div><h3>Get a nudge every morning</h3><p class="lead" style="margin:2px 0 8px">On iPhone, add Little Things to your Home Screen first: tap <b>Share</b>, then <b>Add to Home Screen</b>. Open it from the new icon and turn notifications on here.</p><p class="lead" style="margin:0 0 8px;font-size:13px">Or use a calendar reminder instead:</p><div class="hrow2"><input type="time" id="gprt" value="${st.gprt||"07:00"}" aria-label="Reminder time"><button class="btn ghost small" id="gprg">Google Calendar</button><button class="btn ghost small" id="gpri">iPhone</button></div></div>`;
+ return`<div class="pushc"><div class="pushk">Daily reminder</div><p class="lead" style="margin:2px 0 8px">Get a nudge on your phone every morning with a calendar reminder.</p><div class="hrow2"><input type="time" id="gprt" value="${st.gprt||"07:00"}" aria-label="Reminder time"><button class="btn ghost small" id="gprg">Google Calendar</button><button class="btn ghost small" id="gpri">iPhone</button></div></div>`};
+const redraw=()=>{try{if($("#gpo")&&window.__gp)window.__gp.gpOpen()}catch(e){}try{renderRev()}catch(e){}try{renderSet()}catch(e){}};
+async function turnOn(){const b=$("#pushon");if(b){b.disabled=true;b.textContent="Turning on…"}
+ try{const reg=await navigator.serviceWorker.register("/sw.js");await navigator.serviceWorker.ready;
+  const perm=await Notification.requestPermission();
+  if(perm!="granted"){toast("Notifications are blocked. You can allow them in your phone's settings.");if(b){b.disabled=false;b.textContent="Allow notifications"}return}
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+  const h=+(($("#pushhr")||{}).value||7);
+  await api({action:"sub",sub:sub.toJSON(),hour:h,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,name:(st.name||st.user||"").split(" ")[0],plan:!!(st.gp&&Object.keys(st.gp).length)});
+  Object.assign(P(),{on:1,hour:h});save(false);toast("Done 💛 Check your notifications.");redraw()}
+ catch(e){toast(e.message=="signin"?"Sign in to turn on notifications.":"Couldn't turn on notifications. Check your connection and try again.");if(b){b.disabled=false;b.textContent="Allow notifications"}}}
+document.addEventListener("click",async e=>{const id=e.target.id;
+ if(id=="pushon"){turnOn();return}
+ if(id=="pushoff"){try{const reg=await navigator.serviceWorker.getRegistration();const s=reg&&await reg.pushManager.getSubscription();if(s)await s.unsubscribe();await api({action:"unsub"})}catch(_){}P().on=0;save(false);toast("Morning reminder turned off.");redraw()}});
+document.addEventListener("change",async e=>{if(e.target.id!="pushhr")return;const h=+e.target.value;P().hour=h;save(false);if(P().on){try{await api({action:"time",hour:h,tz:Intl.DateTimeFormat().resolvedOptions().timeZone});toast(`Your nudge now comes around ${hr(h)}.`)}catch(_){}}});
+const c=document.createElement("style");c.textContent=`.pushc{margin-top:14px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.6);border:1px solid var(--line);text-align:left}
+.pushc h3{font:500 18px/1.25 "Playfair Display",serif;margin:2px 0 4px}.pushk{font:600 11px "Outfit";letter-spacing:.12em;text-transform:uppercase;color:var(--pc)}
+.pushrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 15px "Outfit"}.pushrow span{white-space:nowrap}.pushrow select{font:500 15px "Outfit";padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.pushoff{all:unset;cursor:pointer;display:block;margin:10px auto 0;font:500 13.5px "Outfit";opacity:.7}`;document.head.appendChild(c);
 })();
 boot();
 </script>

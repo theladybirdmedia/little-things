@@ -41,11 +41,14 @@ function promptFor(b) {
 Someone wrote these 2027 goals, grouped by area of life:
 ${G}
 
-Goals 0 and 1 in each area are their two priorities. Goal 2, if present, is an optional extra.
-For each area, write ONE focus goal that brings their two priorities together, so they can concentrate on one thing per area. Only include the optional extra if it clearly belongs with them.
-Keep their meaning and their numbers. Use their own words where you can. Make it specific and under 14 words.
-If an area has goals that truly don't belong together, still write one focus goal around the most important one, and list only the goals it covers in "parts".
-Return JSON: {"areas":[{"area":"Finance","focus":"...","parts":[0,1],"why":"one short sentence on how it brings them together"}]}`;
+Goals 0 and 1 in each area are their two main goals. Goal 2, if present, is optional.
+For each area, decide how their goals fit together, and never drop a goal:
+1. Same goal said in different ways: merge them into one goal.
+2. Different goals that compete for the same money, time or energy (for example saving money and paying off a debt): make ONE combined goal that does both in a sensible order or side by side, e.g. "Pay off my ₦300,000 debt, then save ₦1,000,000". Keep their numbers.
+3. Goals that have nothing to do with each other (for example a new job and learning French): keep them as separate goals.
+Each goal you return must be specific, in their own words where possible, and under 14 words.
+Return JSON: {"areas":[{"area":"Finance","goals":[{"goal":"...","parts":[0,1]}]}]}
+"parts" lists which of their goals (0, 1, 2) each returned goal covers. Every goal they wrote must appear in exactly one "parts" list.}`;
   }
   if (b.mode === "questions") return `${STYLE}
 
@@ -59,11 +62,11 @@ Return JSON: {"questions":[{"q":"...","hint":"e.g. ..."}]}`;
 Today is ${today}. The plan covers January to December 2027 (or ends earlier if the goal is reached sooner).
 Area of life: ${area}
 Goal: "${goal}"
-${(Array.isArray(b.parts) && b.parts.length) ? "This focus goal brings together what they wrote:\n" + b.parts.slice(0, 3).map(x => "- " + cut(x, 300)).join("\n") + "\n" : ""}${ans ? "What they told you:\n" + ans : ""}`;
+${(Array.isArray(b.parts) && b.parts.length > 1) ? "This goal brings together several things they wrote:\n" + b.parts.slice(0, 3).map(x => "- " + cut(x, 300)).join("\n") + "\nPlan them so they don't fight each other: do them in a sensible order or side by side, sharing their money and time realistically. If both can't fully fit in the year, say so kindly in the summary and keep the targets honest. A quarter or month objective can mention both, e.g. \"Pay off ₦150k debt, save ₦50k\".\n" : ""}${ans ? "What they told you:\n" + ans : ""}`;
   const schema = `{
  "summary": "one encouraging sentence about the plan",
- "quarters": [{"q":1,"objective":"...","milestones":["..."],"outcome":"...","measure":"how they'll know, with a number"}],
- "months": [{"m":1,"objective":"one clear monthly target","tasks":["one-off actions for this month, each doable in one sitting"],"progress":"what done looks like by month end"}],
+ "quarters": [{"q":1,"objective":"the quarter's target in under 8 words, with a number where it fits","milestones":["..."],"outcome":"...","measure":"how they'll know, with a number"}],
+ "months": [{"m":1,"objective":"one clear monthly target in under 8 words","tasks":["one-off actions for this month, each doable in one sitting"],"progress":"what done looks like by month end"}],
  "rhythm": [{"task":"specific repeatable action","days":[1,3,5],"from":1,"to":12}]
 }
 Rules: "q" is 1-4. "m" is 1-12 (1 = January). "days" uses 0=Sunday..6=Saturday.

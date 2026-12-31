@@ -2669,6 +2669,14 @@ setTimeout(usagePush,8000);document.addEventListener("visibilitychange",()=>{if(
 /* ===== v50: voice notes in speech quality ===== */
 (()=>{const M=window.MediaRecorder;if(!M||M.__lt)return;const W=function(stream,opts){opts=Object.assign({},opts||{});try{if(stream&&stream.getVideoTracks&&!stream.getVideoTracks().length&&!opts.audioBitsPerSecond)opts.audioBitsPerSecond=32000}catch(e){}return new M(stream,opts)};W.prototype=M.prototype;W.isTypeSupported=M.isTypeSupported?M.isTypeSupported.bind(M):()=>false;W.__lt=1;window.MediaRecorder=W})();
 
+/* ===== v51: Goodbye 2026 fixes: readable answer box, camera and saved notes show on top, voice note state ===== */
+(()=>{const c=document.createElement("style");c.textContent=`#y26page .y26t:focus{background:transparent!important;box-shadow:none}
+.cam{z-index:210}.saved{z-index:220}#y26page .y26md button.yrec{background:#f3d27a;color:#1c1426}`;document.head.appendChild(c)})();
+document.addEventListener("click",e=>{const yc=e.target.closest&&e.target.closest('[data-yc="recbtn"]');if(!yc)return;
+ const sync=()=>{const r=$("#recbtn"),b=document.querySelector('#y26page [data-yc="recbtn"]');if(!r||!b){clearInterval(t);return}
+  const on=/stop/i.test(r.textContent);if(!b.dataset.h)b.dataset.h=b.innerHTML;b.classList.toggle("yrec",on);if(on)b.textContent="■ Stop · "+r.textContent.replace(/[^0-9:]/g,"");else if(b.innerHTML!=b.dataset.h)b.innerHTML=b.dataset.h;if(!on&&done)clearInterval(t);done=done||on};
+ let done=false;const t=setInterval(sync,300);setTimeout(sync,350)},true);
+
 boot();
 </script>
 </body>

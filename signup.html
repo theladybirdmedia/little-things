@@ -2912,7 +2912,10 @@ function skCard(){if(!live())return"";
  if(s.k=="grace")return`<div class="skbar"><span class="ski">⏳</span><div class="skt"><b>Save your ${s.n}-day streak</b><small>There's still time. Write something for yesterday.</small></div><button type="button" id="sksave">Save it</button></div>`;
  if(s.k=="risk"&&new Date().getHours()>=18)return`<div class="skbar"><span class="ski">🔥</span><div class="skt"><b>Don't lose your ${s.n}-day streak</b><small>Even 2 minutes today counts.</small></div><button type="button" id="skkeep">Write now</button></div>`;
  return""}
-const _hh56=homeHtml;homeHtml=function(){const h=_hh56(),c=skCard();if(!c)return h;const i=h.indexOf('<div class="card');return i<0?h+c:h.slice(0,i)+c+h.slice(i)};
+const _hh56=homeHtml;homeHtml=function(){let h=_hh56();const c=skCard();
+ if(live())h=h.replace(/<div class="h2ci">[\s\S]*?<\/em><\/div>/,()=>{const k=keptDays(),s=sState();
+  if(s){const n=s.n;return`<div class="h2ci"><b>${n}</b><span>${n==1?"day":"day"} streak 🔥</span><em>${n?`${k} ${k==1?"day":"days"} kept in total`:"Write today to start it again"}</em></div>`}
+  return`<div class="h2ci"><b>${k}</b><span>${k==1?"day":"days"} you showed up</span><em>${k?"Keep going ✨":"Your first page is waiting"}</em></div>`});if(!c)return h;const i=h.indexOf('<div class="card');return i<0?h+c:h.slice(0,i)+c+h.slice(i)};
 const _sl56=streakLine;streakLine=function(){_sl56();const s=sState(),el=$("#streakline");if(el&&s&&s.k=="grace"&&key(cur)==key(s.day))el.textContent=`⏳ Writing here saves your ${s.n}-day streak`};
 const _ri56=renderIns;renderIns=function(){_ri56();const box=$("#insights");if(!box||!live())return;
  if(sOn()){const r=box.querySelector("#srestart");if(r&&!box.querySelector("#skstop"))r.insertAdjacentHTML("afterend",`<button class="btn ghost small" id="skstop" type="button">Stop keeping a streak</button>`)}};

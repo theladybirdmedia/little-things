@@ -22,5 +22,25 @@
    "path": "/api/push-send",
    "schedule": "5 8 * * *"
   }
+ ],
+ "headers": [
+  {
+   "source": "/signup",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "no-cache, must-revalidate"
+    }
+   ]
+  },
+  {
+   "source": "/sw.js",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "no-cache"
+    }
+   ]
+  }
  ]
 }

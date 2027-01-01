@@ -3284,6 +3284,7 @@ const c=document.createElement("style");c.textContent=`
 .lkalt{color:#6b7566;font:400 13px Outfit;margin-top:4px}.lkalt button{all:unset;cursor:pointer;color:var(--pc);text-decoration:underline}`;document.head.appendChild(c);
 })();
 
+
 /* ===== v63: planner asks about you before planning ===== */
 (()=>{let pass=false,Q={};const ME_=()=>(st.gpMe=st.gpMe||{});
 const areasWith=()=>Object.keys(st.yg||{}).filter(a=>(st.yg[a]||[]).some(x=>x&&x.t&&x.t.trim()));
@@ -3325,7 +3326,7 @@ const c=document.createElement("style");c.textContent=`#gpq{position:fixed;inset
 let chgQs=[],chgArea="",fromN=false;
 function enhance(){const o=$("#gpo");if(!o)return;
  const ga=((o.querySelector(".gpk")||{}).textContent||"").trim(),gdone=(((st.gpAns||{})[ga]||{}).answers||[]).length;
- if($("#gpchg")&&$("#gpyear")&&!$("#gqn")&&!gdone){const n=document.createElement("p");n.id="gqn";n.className="gqn";n.innerHTML=`Make this plan more personal by <button type="button" id="gqfit">answering a few quick questions</button>.`;$("#gpyear").before(n)}
+
  const cf=$("#gpcf");if(cf&&!$("#gqchg")){chgArea=ga;const h=o.querySelector("h1");if(h)h.textContent=fromN?"A few quick questions":"Change my plan";const l=o.querySelector(".lead");if(l)l.textContent=fromN?"So your plan fits where you are now.":"Say your goal your way, answer a few quick questions, then I'll make you a fresh plan.";
   if(fromN){cf.style.display="none";const gb=$("#gpre");if(gb)gb.textContent="Make my new plan"}fromN=false;
   const b=document.createElement("div");b.id="gqchg";b.className="qcards";cf.after(b);const m=ME_();
@@ -3342,6 +3343,49 @@ const c2=document.createElement("style");c2.textContent=`.gqn{text-align:center;
 .qcards{background:#fff;border:1px solid var(--line,#e3e0d6);border-radius:18px;margin-top:14px;overflow:hidden}.qcards .gqb{margin:0!important;padding:14px 16px;border-bottom:1px solid var(--line,#e3e0d6)}.qcards .gqb:last-child{border:0}
 .qcards .gql{display:block;font:500 14px/1.4 Outfit!important;margin-bottom:6px!important}.qcards input,.qcards textarea{border:0!important;outline:0;padding:0!important;border-radius:0!important;background:none!important;font:400 14.5px/1.45 Outfit!important;width:100%;resize:none;box-sizing:border-box;min-height:0!important;height:auto!important}
 .qcards .gqch{display:flex;flex-wrap:wrap;gap:6px}.qcards .gqc{padding:7px 12px;font-size:13px}.gqlo{font:400 14px Outfit;opacity:.6;padding:14px 16px;margin:0}#gqlist:empty{display:none}#gpo #gpre{margin-top:18px!important}`;document.head.appendChild(c2);
+
+
+const _gh63b=goalsHtml;goalsHtml=function(){return _gh63b().replace(">Done, update my plan<",">Done, make my plan more personal<")};
+const c4=document.createElement("style");c4.textContent=`h2.one{white-space:normal!important}.ya .gn{display:inline-block;background:rgba(0,0,0,.065);color:#3b3a36;font:600 12.5px Outfit!important;letter-spacing:.12em;text-transform:uppercase;border-radius:99px;padding:7px 14px;margin:20px 0 6px}.ya:first-of-type .gn{margin-top:10px}`;document.head.appendChild(c4);
+})();
+/* ===== v64: compact morning nudge card in the planner ===== */
+(()=>{const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=()=>!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+const can=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const P=()=>(st.push=st.push||{});const hr=h=>`${(h%12)||12}:00 ${h<12?"AM":"PM"}`;
+const HOURS=[5,6,7,8,9,10,11,12,18,19,20,21];
+const STEPS=`<ol class="pcmst"><li>Tap <b>Share</b> at the bottom of Safari</li><li>Tap <b>Add to Home Screen</b></li><li>Open Little Things from your Home Screen</li></ol>`;
+window.__pushCard=function(){const p=P(),on=!!(p.on&&can()&&Notification.permission=="granted"&&p.morning!==false);
+ if(on)return`<div class="pcm"><div class="pcmt"><b>🔔 Morning nudge is on</b><span>Every day at ${hr(p.hour||7)}</span></div><button type="button" class="pcmlink" id="pcmchg">Change</button></div>`;
+ if(iOS&&!standalone())return`<div class="pcm"><div class="pcmt"><b>🔔 Get a nudge every morning</b><span>Add Little Things to your Home Screen first. <button type="button" class="pcmlink" id="pcmhow">How?</button></span></div></div><div id="pcmsteps" hidden>${STEPS}</div>`;
+ if(!can())return"";
+ return`<div class="pcm"><div class="pcmt"><b>🔔 Get a nudge every morning</b><span>Your 3 little steps, on your phone</span></div><button type="button" class="btn pcmbtn" id="pushon">Allow</button></div>`};
+async function api(body){const t=await ME.getIdToken();const r=await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(body)});if(!r.ok)throw new Error("api");return r.json()}
+function timeSheet(first){let s=$("#pcmsh");if(s)s.remove();s=document.createElement("div");s.id="pcmsh";s.className="pask";const h=P().hour||7;
+ s.innerHTML=`<div class="paskb" role="dialog" aria-label="Nudge time"><div class="pushk">${first?"You're all set ✨":"Morning nudge"}</div><h3>What time should I nudge you?</h3><p class="lead" style="margin:2px 0 14px">I'll send your 3 little steps at this time every day.</p>
+ <select id="pcmhr" aria-label="Nudge time" style="width:100%">${HOURS.map(x=>`<option value="${x}"${x==h?" selected":""}>${hr(x)}</option>`).join("")}</select>
+ <button type="button" class="btn" id="pcmsave" style="width:100%;margin-top:14px">Save</button>${first?"":`<button type="button" class="pushoff" id="pcmoff">Turn off</button>`}</div>`;
+ document.body.appendChild(s);requestAnimationFrame(()=>s.classList.add("on"))}
+const close=()=>{const s=$("#pcmsh");if(s){s.classList.remove("on");setTimeout(()=>s.remove(),300)}};
+const redraw=()=>{try{renderRev()}catch(_){}try{renderSet()}catch(_){}};
+document.addEventListener("click",async e=>{const id=e.target.id;
+ if(id=="pcmhow"){const x=$("#pcmsteps");if(x)x.hidden=!x.hidden;return}
+ if(id=="pcmchg"){timeSheet(false);return}
+ if(id=="pushon"&&e.target.classList.contains("pcmbtn")){let n=0;const t=setInterval(()=>{if(P().on&&Notification.permission=="granted"){clearInterval(t);timeSheet(true)}else if(++n>60)clearInterval(t)},500);return}
+ if(id=="pcmsave"){const h=+$("#pcmhr").value;P().hour=h;save(false);close();redraw();toast(`Your nudge will come around ${hr(h)} 💛`);try{await api({action:"time",hour:h,tz:Intl.DateTimeFormat().resolvedOptions().timeZone})}catch(_){}return}
+ if(id=="pcmoff"){close();const b=$("#pushoff");if(b)b.click();else{try{const reg=await navigator.serviceWorker.getRegistration();const s=reg&&await reg.pushManager.getSubscription();if(s)await s.unsubscribe();await api({action:"unsub"})}catch(_){}P().on=0;save(false);redraw()}return}});
+const c=document.createElement("style");c.textContent=`.pcm{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line,#e3e0d6);border-radius:16px;padding:12px 14px;margin-top:12px}.pcmt{flex:1;min-width:0}.pcmt b{display:block;font:500 14.5px Outfit}.pcmt span{display:block;font:400 12.5px/1.45 Outfit;opacity:.7;margin-top:1px}
+.pcmbtn{flex:none;width:auto!important;min-height:36px!important;padding:0 14px!important;font-size:12.5px!important;margin:0!important}.pcmlink{all:unset;cursor:pointer;color:var(--pc);font:500 13px Outfit;text-decoration:underline;flex:none}
+.pcmst{margin:8px 0 0;padding:12px 14px 12px 32px;background:#fff;border:1px solid var(--line,#e3e0d6);border-radius:14px;font:400 13.5px/1.7 Outfit}.pcmst b{font-weight:600}
+#pcmhr{font:500 16px Outfit;padding:12px;border-radius:14px;border:1px solid var(--line,#e3e0d6);background:#fff}`;document.head.appendChild(c);
+})();
+/* ===== v65: home screen app picks up new versions by itself ===== */
+(()=>{let tag=null,busy=false;
+const typing=()=>{const a=document.activeElement;return a&&(a.tagName=="TEXTAREA"||a.tagName=="INPUT"||a.isContentEditable)};
+async function ver(){try{const r=await fetch("/signup?v="+Date.now(),{method:"HEAD",cache:"no-store"});return r.headers.get("etag")||r.headers.get("last-modified")||null}catch(e){return null}}
+async function check(){if(busy)return;busy=true;try{const v=await ver();if(!v)return;if(!tag){tag=v;return}
+ if(v!==tag){if(typing()||document.querySelector("#pask.on,#dlsh,#rcsh,#gpq,.cam.on")){return}try{save(false)}catch(_){}location.reload()}}finally{busy=false}}
+check();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")check()});window.addEventListener("focus",check);setInterval(check,30*60*1000);
 })();
 boot();
 </script>

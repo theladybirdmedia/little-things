@@ -1078,7 +1078,7 @@ document.addEventListener("click",async e=>{const t=e.target;
  if(t.id=="pinon"){const v=$("#np").value;if(!/^\d{4}$/.test(v)){toast("Use exactly 4 numbers.");return}st.pin=await hash(v);save();renderSet();toast("PIN set. Your journal is locked.");return}
  if(t.id=="pinoff"){if(confirm("Remove your PIN? Anyone with your phone could open your journal.")){delete st.pin;save();renderSet()}return}
  if(t.id=="lockn"){showLock();return}
- if(t.id=="bk"){const copy={...st};download(`My-2027-Journal-backup-${key(today())}.json`,JSON.stringify(copy),"application/json");st.lastBackup=key(today());save(false);toast("Backup downloaded");return}
+ if(t.id=="bk"){const copy={...st};download(`Little Things backup - ${today().getDate()} ${MONTHS[today().getMonth()].slice(0,3)} ${today().getFullYear()}.json`,JSON.stringify(copy),"application/json");st.lastBackup=key(today());save(false);toast("Backup downloaded");return}
  if(t.id=="rs"){$("#rsf").click();return}
  if(t.id=="readable"){download(`My-2027-Journal-${key(today())}.html`,readable(),"text/html");return}
  if(t.id=="wipe"){if(confirm("Delete every entry in this journal? This can't be undone.")&&confirm("Are you sure? Download a backup first if you want to keep anything.")){localStorage.removeItem(KEY);indexedDB.deleteDatabase("rby-journal-media");location.reload()}return}});
@@ -1901,7 +1901,7 @@ function setMain(){let el=$("#setnew");if(!el){el=document.createElement("div");
  <button type="button" class="srow" data-sdo="bk">${sic("dl")}<span class="sl">Download a backup</span>${schev}</button>
  <button type="button" class="srow" data-sdo="rs">${sic("up")}<span class="sl">Restore from a backup</span>${schev}</button>
  <button type="button" class="srow" data-sdo="readable">${sic("book")}<span class="sl">Download to read or print</span>${schev}</button></div>
- <p class="shint">Photos, videos and voice notes aren't in backups. Save the special ones to your gallery too.</p></div>
+ <p class="shint">A backup is for restoring your journal on a new phone, not for reading. To read or print it, use Download to read or print. Photos, videos and voice notes aren't in backups.</p></div>
  <div class="ssec"><small>Account and privacy</small><div class="sgrp">
  <button type="button" class="srow" data-sub="pw">${sic("key")}<span class="sl">Change email or password</span>${schev}</button>
  <button type="button" class="srow" data-sdo="aswitch">${sic("swap")}<span class="sl">Switch account</span>${schev}</button>
@@ -3094,6 +3094,139 @@ const c=document.createElement("style");c.textContent=`.vCtabs{display:flex;back
 .pask{position:fixed;inset:0;z-index:300;background:rgba(20,25,15,0);display:flex;align-items:flex-end;justify-content:center;transition:background .3s}.pask.on{background:rgba(20,25,15,.35)}
 .paskb{width:100%;max-width:480px;background:var(--bg,#f7f5ee);border-radius:26px 26px 0 0;padding:22px 22px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s;text-align:left}.pask.on .paskb{transform:none}
 .paskb h3{font:500 21px/1.25 "Playfair Display",serif;margin:4px 0 4px}`;document.head.appendChild(c);
+})();
+/* ===== v60: beautiful journal download ===== */
+(()=>{const _old=readable;
+readable=function(o){o=o||{};const sec=o.sec||"all",mf=/^\d{4}-\d{2}$/.test(sec)?sec:"";const inc=x=>sec=="all"||sec==x;
+ const ks=Object.keys(st.days).filter(k=>(hasEntry(st.days[k])||((o.vt||{})[k]||[]).length)&&!/^2026/.test(k)&&(sec=="all"||sec=="months"||(mf&&k.startsWith(mf)))).sort();const showDays=sec=="all"||sec=="months"||!!mf;
+ const t=THEMES[st.theme]||THEMES.Burgundy,pc=t[0],pc2=t[1]||t[0];const ra=(h,a)=>{const m=String(h).replace('#','');const f=m.length==3?m.split('').map(x=>x+x).join(''):m;const n=parseInt(f.slice(0,6),16);return isNaN(n)?`rgba(0,0,0,${a})`:`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+ const E=s=>esc(s||"").replace(/\n/g,"<br>");const blk=(l,v)=>v?`<div class="b"><div class="l">${l}</div><div class="v">${v}</div></div>`:"";const list=a=>a.length?`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";
+ const FD=d=>`${DAYS[d.getDay()]} ${d.getDate()}`;
+ let gcount=0,ncount=0,lastM="";
+ const days=!showDays?"":ks.map(k=>{const e=st.days[k],d=fromKey(k);
+  const g=[e.g0,e.g1,e.g2].filter(Boolean).map(esc).concat((e.gfree||"").split("\n").map(s=>s.trim()).filter(Boolean).map(esc));gcount+=g.length;
+  const p=(e.prio||[]).filter(x=>x&&x.t),h=Object.keys(e.habits||{}).filter(x=>e.habits[x]),im=[e.i0,e.i1,e.i2].filter(Boolean).map(esc),td=(e.todos||[]).filter(x=>x.t),md=e.media||{};
+  const mdl=[md.photo&&md.photo+" photos",md.video&&md.video+" videos",md.voice&&md.voice+" voice notes"].filter(Boolean);
+  const notes=(e.notes||[]).filter(n=>n.t||n.b);ncount+=notes.length+(e.diary?1:0);
+  const chips=[e.mood&&`<span class="c">${esc(e.mood)}</span>`,e.energy&&`<span class="c">Energy ${esc(e.energy)}/5</span>`].filter(Boolean).join("");
+  const mk=key(d).slice(0,7);let head="";if(mk!=lastM){lastM=mk;head=`<div class="month pg" data-toc="${MONTHS[d.getMonth()]}"><b>${MONTHS[d.getMonth()]}</b><span>${d.getFullYear()}</span></div>`}
+  return head+`<article class="day"><div class="hd"><b>${FD(d)}</b><div>${chips}</div></div><div class="bd">
+  ${blk("Grateful for",list(g))}${blk("How I really feel",E(e.feel))}${p.length?blk("Top 3",list(p.map(x=>(x.d?"✓ ":"")+esc(x.t)))):""}${blk("Prayer or intention",e.pray?`<i>${E(e.pray)}</i>`:"")}
+  ${e.answer?blk(esc(PROMPTS[(doy(d)+(e.qo||0))%PROMPTS.length]),E(e.answer)):""}${h.length?blk("Habits",h.map(esc).join(" · ")):""}${td.length?blk("To-do",list(td.map(x=>(x.d?"✓ ":"")+esc(x.t)))):""}
+  ${blk("Things I did to improve",list(im)+(e.ifree?E(e.ifree):""))}${e.tweet?blk("Today in one line",`“${esc(e.tweet)}”`):""}
+  ${notes.map(n=>`<div class="n">${n.t&&n.t!="Dear diary"?`<div class="nt">${esc(n.t)}</div>`:""}“${E(n.b)}”</div>`).join("")}${e.diary?`<div class="n">“${E(e.diary)}”</div>`:""}
+  ${((o.vt||{})[k]||[]).map(v=>`<div class="vn"><div class="vl">🎙 Voice note · ${v.tm} · written out</div>${v.text?E(v.text):"<i>Nothing was said in this one.</i>"}</div>`).join("")}${mdl.length?`<div class="media">Also saved on my phone: ${mdl.join(", ")}</div>`:""}</div></article>`}).join("");
+ const rows=a=>a.filter(Boolean).join("");
+ const wk=!showDays?"":Object.keys(st.weeks||{}).filter(k=>sec!="all"&&sec!="months"?k.startsWith(mf):true).sort().map(k=>{const r=st.weeks[k],d=fromKey(k);const L=rows(WQ.map(([f,q])=>blk(esc(q),E(r[f]))))+rows([0,1,2].map(i=>r["f"+i]?blk("Focus",E(r["f"+i])):""));return L?`<article class="day"><div class="hd"><b>Week of ${d.getDate()} ${MONTHS[d.getMonth()]}</b></div><div class="bd">${L}</div></article>`:""}).join("");
+ const mo=!showDays?"":Object.keys(st.months||{}).filter(k=>mf?k.startsWith(mf):true).sort().map(k=>{const r=st.months[k];const L=rows(MQ.map(([f,q])=>blk(esc(q),E(r[f]))));const sc=AREAS.map((a,i)=>r["s"+i]?`<span class="c">${esc(a)} ${r["s"+i]}</span>`:"").join("");return L||sc?`<article class="day"><div class="hd"><b>${MONTHS[+k.slice(5)-1]} review</b><div>${sc}</div></div><div class="bd">${L}</div></article>`:""}).join("");
+ // Goodbye 2026
+ const yk=Object.keys(st.days).find(k=>{const y=st.days[k].y26;return y&&["feel","leave","better","ahead"].some(f=>(y[f]||"").trim())});
+ const Q26=[["feel","How do you feel about 2026?"],["leave","What are you not taking into 2027?"],["better","What will you do better in 2027?"],["ahead","What are you looking forward to?"]];
+ const y26=inc("y26")&&yk?`<div class="sec pg y" data-toc="Goodbye 2026"><small>The last page of 2026</small><b>Goodbye, 2026</b></div>${Q26.filter(([f])=>(st.days[yk].y26[f]||"").trim()).map(([f,q])=>`<article class="day yd"><div class="hd"><b>${q}</b></div><div class="bd"><div class="yv">${E(st.days[yk].y26[f])}</div></div></article>`).join("")}`:"";
+ // 2027 plan
+ const gf=st.gf||{},gp=st.gp||{},units=Object.keys(gp).filter(k=>gp[k]&&gp[k].months&&gf[k]);
+ const SN=["January to March","April to June","July to September","October to December"];
+ const plan=inc("plan")&&units.length?`<div class="sec pg" data-toc="My 2027 plan"><small>My 2027 plan</small><b>How I'll get there</b></div><article class="day"><div class="hd"><b>My 2027 goals</b><div><span class="c">${units.length} goal${units.length==1?"":"s"}</span></div></div><div class="bd"><div class="gl">${units.map(k=>`<div><small>${esc(String(k).split("·")[0])}</small>${esc(gf[k].focus)}</div>`).join("")}</div></div></article>${units.map(k=>{const P=gp[k],ar=String(k).split("·")[0];
+  return`<article class="day pg" data-toc="${esc(gf[k].focus)}" data-lvl="2"><div class="hd"><b>${esc(gf[k].focus)}</b><div><span class="c">${esc(ar)}</span></div></div><div class="bd">${(P.quarters||[]).length?blk("Season by season",`<div class="qs">${(P.quarters||[]).map(q=>`<div><small>${SN[(+q.q||1)-1]}</small>${esc(q.objective)}</div>`).join("")}</div>`):""}${blk("Month by month",`<div class="ms">${(P.months||[]).map(m=>`<div><small>${MONTHS[(+m.m||1)-1].slice(0,3)}</small><span>${esc(m.objective)}</span></div>`).join("")}</div>`)}</div></article>`}).join("")}`:"";
+ // jar
+ const J=(st.jar||[]).slice().sort((a,b)=>a.ts-b.ts);let jrows="";for(let i=0;i<J.length;i+=2)jrows+=`<div class="jrow">${J.slice(i,i+2).map(x=>{const d=new Date(x.ts);return`<div class="jn"><small>${d.getDate()} ${MONTHS[d.getMonth()]}</small>${E(x.t)}</div>`}).join("")}</div>`;
+ const jar=inc("jar")&&J.length?`<div class="sec pg" data-toc="My Gratitude Jar"><small>${J.length} little things</small><b>My Gratitude Jar</b></div>${jrows}`:"";
+ const name=st.name||st.user||"";
+ const SUB={all:"",months:"My days",jar:"Gratitude jar",plan:"My 2027 plan",y26:"Goodbye 2026"}[sec]??(mf?MONTHS[+mf.slice(5)-1]:"");
+ const stats=sec=="jar"?[[J.length,"NOTES"]]:sec=="plan"?[[units.length,"GOALS"]]:sec=="y26"?[]:[[ks.length,"DAYS WRITTEN"],[gcount,"GRATEFUL FOR"],[ncount,"NOTES"]];
+ return`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My 2027 Journal · Little Things</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f2ea;color:#2a2622;font:400 15px/1.6 Outfit,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px 60px}.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:12px 18px}.bar button{all:unset;cursor:pointer;background:${pc};color:#fff;font:500 14px Outfit;padding:10px 18px;border-radius:999px}
+.cover{min-height:88vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:${pc};color:#fff;border-radius:28px;padding:48px 28px;margin:8px 0 28px;position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;inset:14px;border:1px solid rgba(255,255,255,.35);border-radius:20px;pointer-events:none}
+.cover .k{font:600 11px Outfit;letter-spacing:.3em;text-transform:uppercase;opacity:.8}.cover h1{font:500 54px/1.05 "Playfair Display",Georgia,serif;margin:14px 0 6px}.cover .s{font:italic 400 17px "Playfair Display",Georgia,serif;opacity:.9}.cover .sub{font:500 13px Outfit;letter-spacing:.24em;text-transform:uppercase;margin:0 0 10px}
+.cover .who{margin-top:34px;font:500 18px Outfit}.cover .word{margin-top:6px;font:italic 400 16px "Playfair Display",serif;opacity:.9}.stats{display:flex;gap:26px;margin-top:34px}.stats b{display:block;font:500 28px "Playfair Display",serif}.stats small{font:400 12px Outfit;opacity:.8;letter-spacing:.06em}
+.month{display:flex;justify-content:space-between;align-items:baseline;margin:40px 2px 16px}.month b{font:500 36px "Playfair Display",serif;color:${pc}}.month span{font:500 12px Outfit;letter-spacing:.2em;opacity:.5}
+.sec{margin:44px 2px 18px}.sec small{display:block;font:600 11px Outfit;letter-spacing:.24em;text-transform:uppercase;opacity:.55}.sec b{font:500 36px "Playfair Display",serif;color:${pc}}.sec.y b{color:#2b2035}
+.day{background:#fffdf9;border-radius:18px;overflow:hidden;margin:0 0 16px;break-inside:avoid}.hd{background:${pc};color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px}.hd b{font:500 21px/1.3 "Playfair Display",serif}.hd>div{flex:none}
+.c{display:inline-block;font:500 12px Outfit;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:99px;margin-left:6px}.bd{padding:18px 22px 8px}
+.b{margin:0 0 12px}.l{font:600 10.5px Outfit;letter-spacing:.16em;text-transform:uppercase;opacity:.5;margin-bottom:2px}.v{font:400 15px/1.6 Outfit}.v ul{margin:0;padding-left:18px}
+.n{font:500 23px/1.35 Caveat,cursive;color:${pc};margin:4px 0 12px}.nt{font:600 10.5px Outfit;letter-spacing:.16em;text-transform:uppercase;opacity:.55}.vn{border-left:3px solid ${pc};background:${ra(pc,.05)};border-radius:4px 12px 12px 4px;padding:10px 14px;margin:6px 0 14px;font:400 15px/1.6 Outfit}.vl{font:600 10.5px Outfit;letter-spacing:.14em;text-transform:uppercase;color:${pc};margin-bottom:4px}.media{font:400 12.5px Outfit;opacity:.55;margin:0 0 12px}
+.yd .hd{background:#2b2035}.yd .hd b{color:#f2d479}.yv{font:500 22px/1.4 Caveat,cursive;color:#2b2035;margin-bottom:12px}
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qs div{background:${ra(pc,.06)};border-radius:12px;padding:10px 12px;font:400 14px/1.45 Outfit}.qs small,.ms small{display:block;font:600 10px Outfit;letter-spacing:.14em;text-transform:uppercase;color:${pc};opacity:.8}
+.ms div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid #eee7db;font:400 14px/1.45 Outfit}.ms div:last-child{border:0}.ms small{width:34px;flex:none;padding-top:2px}
+.jrow{display:flex;gap:12px;margin:0 0 12px}.jn{flex:1;background:#fffdf9;border-radius:16px;padding:14px 16px;font:500 21px/1.35 Caveat,cursive;border-top:4px solid ${pc}}.jn small{display:block;font:600 10px Outfit;letter-spacing:.14em;text-transform:uppercase;opacity:.5;margin-bottom:2px}
+.gl div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #eee7db;font:400 15px/1.45 Outfit}.gl div:last-child{border:0}.gl small{width:90px;flex:none;font:600 10px Outfit;letter-spacing:.14em;text-transform:uppercase;color:${pc};padding-top:3px}
+.toc{padding:40px 8px}.toc h2{font:500 36px "Playfair Display",serif;color:${pc};margin:0 0 6px}.toc p{margin:0 0 26px;opacity:.6}.tr{display:flex;align-items:baseline;gap:10px;padding:13px 4px;border-bottom:1px solid #e3dccf;font:500 17px Outfit}.tr.l2{padding:9px 4px 9px 22px;font:400 15px Outfit;opacity:.85}.tr i{flex:1;border-bottom:1px dotted #cfc6b6;transform:translateY(-4px)}.tr b{font:500 15px Outfit;color:${pc}}
+.end{text-align:center;margin:50px 0 10px;font:italic 400 16px "Playfair Display",serif;opacity:.7}.end small{display:block;font:400 12px Outfit;margin-top:6px;opacity:.8}
+@media print{body{background:#fff}.bar{display:none}.wrap{max-width:none;padding:0}.cover{min-height:96vh;border-radius:0;margin:0;break-after:page}.pg{break-before:page;margin-top:0}@page{margin:16mm 14mm}}
+</style></head><body>${o.pdf?"":`<div class="bar"><button onclick="window.print()">Save as PDF</button></div>`}<div class="wrap">
+<section class="cover"><div class="k">Little Things</div><h1>My 2027<br>Journal</h1>${SUB?`<div class="sub">${SUB}</div>`:""}<div class="s">The beauty of living is in the little details.</div>${name?`<div class="who">${esc(name)}</div>`:""}${st.word?`<div class="word">My word: ${esc(st.word)}</div>`:""}
+${stats.length?`<div class="stats">${stats.map(([n,l])=>`<div><b>${n}</b><small>${l}</small></div>`).join("")}</div>`:""}</section>
+${y26}${plan}${days}${wk?`<div class="sec pg" data-toc="Weekly reviews"><small>Looking back</small><b>Weekly reviews</b></div>${wk}`:""}${mo?`<div class="sec pg" data-toc="Monthly reviews"><small>Looking back</small><b>Monthly reviews</b></div>${mo}`:""}${jar}
+<div class="end">The beauty of living is in the little details.<small>Little Things · Downloaded ${today().getDate()} ${MONTHS[today().getMonth()]} ${today().getFullYear()}</small></div></div></body></html>`};
+const LIB=window.__pdfLib||["https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js","https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"];
+function months(){const m={};Object.keys(st.days).filter(k=>hasEntry(st.days[k])&&!/^2026/.test(k)).forEach(k=>{const x=k.slice(0,7);m[x]=(m[x]||0)+1});return m}
+async function sheetDl(){let V=[];try{V=await myVoices()}catch(_){}const m=months(),all=Object.values(m).reduce((a,b)=>a+b,0),J=(st.jar||[]).length,U=Object.keys(st.gp||{}).filter(k=>st.gp[k]&&st.gp[k].months&&(st.gf||{})[k]).length,Y=Object.keys(st.days).some(k=>{const y=st.days[k].y26;return y&&["feel","leave","better","ahead"].some(f=>(y[f]||"").trim())});
+ let s=$("#dlsh");if(s)s.remove();if(!all&&!J&&!U&&!Y&&!V.length){toast("Write your first day, then you can download it.");return}
+ const mk=Object.keys(m).sort(),rng=mk.length?(mk.length>1?`${MONTHS[+mk[0].slice(5)-1]} to ${MONTHS[+mk[mk.length-1].slice(5)-1]}`:MONTHS[+mk[0].slice(5)-1]):"";
+ const inc=[Y&&"Goodbye 2026",U&&"2027 plan",J&&"gratitude jar",all&&"all your days"].filter(Boolean);
+ s=document.createElement("div");s.id="dlsh";s.className="pask";
+ const opt=(v,l,n,on)=>`<label class="dlo"><input type="radio" name="dlm" value="${v}" ${on?"checked":""}><span><b>${l}</b><small>${n}</small></span></label>`;
+ const pl=n=>n+" day"+(n==1?"":"s");
+ s.innerHTML=`<div class="paskb" role="dialog" aria-label="Download your journal"><div class="pushk">Download</div><h3>Your journal as a PDF</h3><p class="lead" style="margin:2px 0 12px">Keep it, print it or share it. Choose what to download.</p><div class="dlos">
+ ${opt("all","Whole journal",(x=>x.charAt(0).toUpperCase()+x.slice(1))(inc.join(", ").replace(/, ([^,]*)$/," and $1")),1)}${all?opt("months","All months",`Just your days, ${rng} (${pl(all)})`):""}${J?opt("jar","Gratitude jar",J+" note"+(J==1?"":"s")):""}${U?opt("plan","2027 year planner",U+" goal"+(U==1?"":"s")):""}${Y?opt("y26","Goodbye 2026","Your last page of 2026"):""}${V.length?opt("voice","My voice notes",V.length+" recording"+(V.length==1?"":"s")+", saved as audio files"):""}
+ ${mk.slice().reverse().map(k=>opt(k,MONTHS[+k.slice(5)-1]+" "+k.slice(0,4),pl(m[k]))).join("")}</div><button type="button" class="btn" id="dlgo" style="width:100%;margin-top:14px">Download PDF</button><button type="button" class="pushoff" id="dlx">Not now</button></div>`;
+ document.body.appendChild(s);requestAnimationFrame(()=>s.classList.add("on"))}
+
+async function myVoices(){const all=typeof mAllLocal=="function"?await mAllLocal():[];return all.filter(x=>x&&x.type=="voice"&&x.blob&&x.blob.size&&(!x.uid||x.uid==(st.uid||""))).sort((a,b)=>a.t-b.t)}
+const tmOf=t=>{const d=new Date(t),h=d.getHours();return`${(h%12)||12}.${String(d.getMinutes()).padStart(2,"0")} ${h<12?"AM":"PM"}`};
+const vName=v=>{const d=new Date(v.t),ty=(v.blob.type||"").toLowerCase(),ext=ty.includes("mp4")||ty.includes("m4a")||ty.includes("aac")?"m4a":ty.includes("ogg")?"ogg":ty.includes("mpeg")?"mp3":"webm";return`Little Things - ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()}, ${tmOf(v.t)}.${ext}`};
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=rej;r.readAsDataURL(blob)});
+async function transcribe(v){st.vt=st.vt||{};if(st.vt[v.id]!=null)return st.vt[v.id];if(!ME)throw new Error("signin");
+ const data=await b64(v.blob);if(data.length>4200000){return null}
+ const tk=await ME.getIdToken();const r=await fetch("/api/transcribe",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({audio:data,mime:v.blob.type||"audio/webm"})});
+ if(!r.ok)throw new Error(r.status==429?"busy":"api");const j=await r.json();st.vt[v.id]=j.text||"";save(false);return st.vt[v.id]}
+async function saveVoices(V){const files=V.map(v=>new File([v.blob],vName(v),{type:v.blob.type||"audio/webm"}));
+ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:"Little Things voice notes"});return}catch(e){if(e&&e.name=="AbortError")return}}
+ for(const f of files){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();await new Promise(r=>setTimeout(r,450));setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}}
+function voiceAsk(n){return new Promise(res=>{const b=document.querySelector("#dlsh .paskb");if(!b)return res(false);b.innerHTML=`<div class="pushk">Voice notes</div><h3>You have ${n} voice note${n==1?"":"s"}</h3><p class="lead" style="margin:2px 0 14px">A PDF can't play sound. Want me to write ${n==1?"it":"them"} out as text in your PDF? It takes about a minute.</p><button type="button" class="btn" id="vyes" style="width:100%">Yes, write ${n==1?"it":"them"} out</button><button type="button" class="btn ghost" id="vno" style="width:100%;margin-top:10px">No, download without ${n==1?"it":"them"}</button><p class="hint" style="margin:12px 0 0;text-align:center;font-size:12.5px;opacity:.6">Your voice notes are sent privately to Google's AI to be written out.</p><div id="vprog" class="hint" style="text-align:center;margin-top:10px"></div>`;
+ b.querySelector("#vyes").onclick=()=>res(true);b.querySelector("#vno").onclick=()=>res(false)})}
+const closeDl=()=>{const s=$("#dlsh");if(s){s.classList.remove("on");setTimeout(()=>s.remove(),300)}};
+async function makePdf(sec,vt){sec=sec||"all";const month=/^\d{4}-\d{2}$/.test(sec)?sec:"";const pc=(THEMES[st.theme]||THEMES.Burgundy)[0];const html=readable({sec,pdf:1,vt});const fr=document.createElement("iframe");fr.style.cssText="position:fixed;left:-10000px;top:0;width:760px;height:1100px;border:0;opacity:0";document.body.appendChild(fr);
+ try{const d=fr.contentDocument;d.open();d.write(html.replace("</head>",LIB.map(u=>`<script src="${u}"><\/script>`).join("")+"</head>"));d.close();
+  const w=fr.contentWindow;for(let i=0;i<150&&!(w.html2canvas&&w.jspdf);i++)await new Promise(r=>setTimeout(r,100));if(!(w.html2canvas&&w.jspdf))throw new Error("lib");
+  try{await w.document.fonts.ready}catch(_){}await new Promise(r=>setTimeout(r,300));
+  const pdf=new w.jspdf.jsPDF({unit:"mm",format:"a4",compress:true}),PW=210,PH=297,M=12,CW=PW-2*M;const bg=()=>{pdf.setFillColor(246,242,234);pdf.rect(0,0,PW,PH,"F")};
+  const shot=async el=>{const c=await w.html2canvas(el,{scale:1.6,backgroundColor:el.classList.contains("cover")?pc:"#f6f2ea",useCORS:true,logging:false});return{img:c.toDataURL("image/jpeg",.82),h:c.height*CW/c.width}};
+  const cov=w.document.querySelector(".cover");Object.assign(cov.style,{minHeight:"960px",borderRadius:"0",margin:"0"});const cs=await shot(cov);const ci=(()=>{const m=String(pc).replace("#","");const n=parseInt(m.length==3?m.split("").map(x=>x+x).join(""):m,16);return[n>>16&255,n>>8&255,n&255]})();pdf.setFillColor(ci[0],ci[1],ci[2]);pdf.rect(0,0,PW,PH,"F");const ch=PW*cs.h/CW;pdf.addImage(cs.img,"JPEG",0,(PH-ch)/2,PW,ch);
+  const tocEls=[...w.document.querySelectorAll("[data-toc]")];const wantToc=tocEls.length>1;if(wantToc){pdf.addPage();bg()}const toc=[];
+  const els=[...w.document.querySelectorAll(".month,.day,.sec,.jrow,.end")];let y=PH,first=true;
+  for(const el of els){const r=await shot(el);let h=r.h,wd=CW;if(h>PH-2*M){wd=CW*(PH-2*M)/h;h=PH-2*M}
+   const gap=el.classList.contains("day")||el.classList.contains("jrow")?3:1;
+   if(el.classList.contains("pg")&&!first||y+h>PH-M){pdf.addPage();bg();y=M}
+   first=false;if(el.dataset.toc)toc.push({t:el.dataset.toc,l:el.dataset.lvl||"1",p:pdf.internal.getNumberOfPages()});pdf.addImage(r.img,"JPEG",M+(CW-wd)/2,y,wd,h);y+=h+gap}
+  if(wantToc){const box=w.document.createElement("div");box.className="toc";box.style.width="720px";const ex=x=>String(x).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));box.innerHTML=`<h2>Inside</h2><p>Tap a line to jump to it.</p>${toc.map(x=>`<div class="tr ${x.l=="2"?"l2":""}"><span>${ex(x.t)}</span><i></i><b>${x.p}</b></div>`).join("")}`;w.document.querySelector(".wrap").appendChild(box);
+   const c=await w.html2canvas(box,{scale:2,backgroundColor:"#f6f2ea",logging:false});let th=c.height*CW/c.width,tw=CW;if(th>PH-2*M){tw=CW*(PH-2*M)/th;th=PH-2*M}pdf.setPage(2);pdf.addImage(c.toDataURL("image/jpeg",.9),"JPEG",M,M,tw,th);
+   const br=box.getBoundingClientRect(),sc=tw/br.width;[...box.querySelectorAll(".tr")].forEach((row,i)=>{const rr=row.getBoundingClientRect();pdf.link(M+(rr.left-br.left)*sc,M+(rr.top-br.top)*sc,rr.width*sc,rr.height*sc,{pageNumber:toc[i].p})})}
+  const NP=pdf.internal.getNumberOfPages();for(let i=2;i<=NP;i++){pdf.setPage(i);pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.setTextColor(150,140,125);pdf.text(String(i),PW/2,PH-6,{align:"center"})}
+  const name=`Little-Things-${month?MONTHS[+month.slice(5)-1]+"-"+month.slice(0,4):{all:"2027-Journal",months:"My-Days",jar:"Gratitude-Jar",plan:"2027-Plan",y26:"Goodbye-2026"}[sec]||"Journal"}.pdf`;const blob=pdf.output("blob");
+  const file=new File([blob],name,{type:"application/pdf"});
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name=="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+ finally{fr.remove()}}
+window.__makePdf=makePdf;
+document.addEventListener("click",async e=>{const id=e.target.id;
+ if(id=="readable"){e.stopImmediatePropagation();e.preventDefault();sheetDl();return}
+ if(id=="dlx"){closeDl();return}
+ if(id=="dlgo"){const b=e.target,m=(document.querySelector('input[name=dlm]:checked')||{}).value||"all";
+  if(m=="voice"){b.disabled=true;b.textContent="Getting your voice notes…";try{const V=await myVoices();await saveVoices(V);closeDl();toast(`${V.length} voice note${V.length==1?"":"s"} saved 💛`)}catch(x){b.disabled=false;b.textContent="Download voice notes";toast("Couldn't save your voice notes. Try again.")}return}
+  let vt=null;const mf=/^\d{4}-\d{2}$/.test(m)?m:"";
+  if(m=="all"||m=="months"||mf){let V=[];try{V=(await myVoices()).filter(v=>v.day&&!/^2026/.test(v.day)&&(!mf||v.day.startsWith(mf)))}catch(_){}
+   if(V.length&&await voiceAsk(V.length)){vt={};let i=0,fail=0;const pg=()=>{const p=$("#vprog");if(p)p.textContent=`Writing out voice note ${Math.min(i+1,V.length)} of ${V.length}…`};
+    const yb=$("#vyes"),nb=$("#vno");if(yb){yb.disabled=true;yb.textContent="Writing them out…"}if(nb)nb.style.display="none";
+    for(const v of V){pg();let text;try{text=await transcribe(v)}catch(x){fail++;text=undefined}
+     if(text!==undefined){(vt[v.day]=vt[v.day]||[]).push({tm:tmOf(v.t),text:text===null?"This voice note was too long to write out. It's in your voice notes download.":text})}i++}
+    if(fail)toast(fail==V.length?"Couldn't write out your voice notes right now. Making your PDF without them.":"Some voice notes couldn't be written out. The rest are in your PDF.")}}
+  const p=document.querySelector("#dlsh .paskb");if(p)p.innerHTML=`<div class="pushk">Download</div><h3>Preparing your journal…</h3><p class="lead" style="margin:2px 0 8px">This takes a few seconds. Keep this page open.</p>`;
+  try{await makePdf(m,vt);closeDl();toast("Your journal is ready 💛")}catch(x){closeDl();toast("Couldn't make the PDF. Check your connection and try again.")}}},true);
+const c=document.createElement("style");c.textContent=`.dlos{max-height:42vh;overflow:auto;margin:0 -4px}.dlo{display:flex;align-items:center;gap:12px;padding:11px 6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent);cursor:pointer}.dlo:last-child{border:0}.dlo input{width:20px;height:20px;accent-color:var(--pc);flex:none;margin:0}.dlo b{display:block;font:500 15.5px "Outfit"}.dlo small{display:block;font:400 12.5px "Outfit";opacity:.6}`;document.head.appendChild(c);
 })();
 boot();
 </script>

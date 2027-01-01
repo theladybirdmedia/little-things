@@ -50,4 +50,4 @@ async function test() {
   await m.sendMail({ from: `"Little Things" <${to}>`, to, subject: "💌 A letter from January you", text, html: html("Chidubem", text) });
   return "sent";
 }
-module.exports = { run, test };
+module.exports = { run, test, mailer };

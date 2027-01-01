@@ -53,9 +53,20 @@ Return JSON: {"areas":[{"area":"Finance","goals":[{"goal":"...","parts":[0,1]}]}
   if (b.mode === "questions") return `${STYLE}
 
 The person wrote this 2027 goal in the "${area}" area of life: "${goal}".
-Ask only the questions you truly need to make a realistic plan for this goal. Between 2 and 4 questions.
-Choose from these kinds, adapted to the goal: what exactly they want to achieve (only if vague), why it matters, whether they've started, when they want to achieve it (only if not stated), how much time they can give each week, limits or resources to consider.
-Skip anything the goal already answers. Each question under 15 words, friendly, with a short example answer as a hint.
+${ans ? "About them:\n" + ans + "\nDon't ask anything this already answers.\n" : ""}Ask only the questions you truly need to make a realistic, personal plan for this goal. Between 2 and 4 questions.
+Most important: find out where they are starting from, so the plan doesn't assume things. For example:
+- Education: have they applied, been admitted, or already started? Which stage (coursework, project, exams)? When does it end?
+- Finance: where their money comes from, roughly how much they earn each month, how much they can set aside, any debts or savings already.
+- Any goal that costs money (a new apartment, a car, rent, school fees, a wedding, travel, starting a business): ALWAYS ask roughly how much they earn each month (say a rough range is fine), and how much they've saved towards it so far. Without this the plan can't be realistic.
+- Career or business: what they do now and what the next step looks like for them.
+- Relationships: their current situation (single, dating, married, family) and what they want to change.
+- Health or fitness: their current level, and anything that limits them.
+- Faith or personal growth: what they already do and what they want more of.
+Also consider, only if needed: what exactly they want (if vague), when they want it by (if not stated), how much time they can give.
+Skip anything the goal already answers.
+Every question must be straightforward and practical: something they can answer in one short line, with a fact, a number, a date, a yes or no, or a simple choice.
+Only ask what changes the daily steps. No deep or emotional questions, no "why", no "how do you feel", nothing they need to think hard about.
+Each question under 12 words, warm and simple, in the voice of a friend. Give a short, realistic example answer as a hint, e.g. "e.g. ₦80,000 a month".
 Return JSON: {"questions":[{"q":"...","hint":"e.g. ..."}]}`;
   const base = `${STYLE}
 

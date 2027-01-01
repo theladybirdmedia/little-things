@@ -3283,6 +3283,44 @@ const c=document.createElement("style");c.textContent=`
 #lock .forgot{color:var(--pc)!important;font-size:14px!important}#lock .ltag{color:#8a9684!important;font:500 11.5px Outfit!important;margin-top:10px!important}
 .lkalt{color:#6b7566;font:400 13px Outfit;margin-top:4px}.lkalt button{all:unset;cursor:pointer;color:var(--pc);text-decoration:underline}`;document.head.appendChild(c);
 })();
+/* ===== v63: planner asks about you before planning ===== */
+(()=>{let pass=false,Q={};const ME_=()=>(st.gpMe=st.gpMe||{});
+const areasWith=()=>Object.keys(st.yg||{}).filter(a=>(st.yg[a]||[]).some(x=>x&&x.t&&x.t.trim()));
+const goalsOf=a=>(st.yg[a]||[]).map(x=>(x&&x.t||"").trim()).filter(Boolean);
+const sig=a=>goalsOf(a).join("|");
+const TIMES=["Under 30 minutes","30 to 60 minutes","1 to 2 hours","More than 2 hours"];
+function meCtx(){const m=ME_();return[m.job&&{q:"What do you do?",a:m.job},m.time&&{q:"Free time on a normal day",a:m.time}].filter(Boolean)}
+function ov(html){let o=$("#gpq");if(!o){o=document.createElement("div");o.id="gpq";document.body.appendChild(o)}o.innerHTML=`<div class="gptop"><button type="button" class="nback" id="gpqx">‹ Back</button></div>`+html;o.scrollTop=0}
+const close=()=>{const o=$("#gpq");if(o)o.remove()};
+let steps=[],si=0;
+function showMe(){const m=ME_();ov(`<div class="gpk">Before I plan</div><h1>Tell me a little about you</h1><p class="lead">So your daily steps fit your real life, not someone else's.</p>
+ <div class="gqb"><label class="gql">What do you do?</label><input id="gqjob" value="${esc(m.job||"")}" placeholder="e.g. Content creator, student, I work 9 to 5 at a bank" autocomplete="off"></div>
+ <div class="gqb"><label class="gql">How much free time do you have on a normal day?</label><div class="gqch">${TIMES.map(t=>`<button type="button" class="gqc ${m.time==t?"on":""}" data-gqt="${t}">${t}</button>`).join("")}</div></div>
+ <button type="button" class="btn" id="gqme" style="width:100%;margin-top:18px">Next</button>`)}
+function showArea(){const s=steps[si];ov(`<div class="gpk">A few questions · ${si+1} of ${steps.length}</div><span class="gptag">${esc(s.area)}</span><h1 class="gqh">${s.goals.map(esc).join("<br>")}</h1><p class="lead">Answer what you can. The more you tell me, the better your plan.</p>
+ ${s.qs.map((q,i)=>`<div class="gqb"><label class="gql">${esc(q.q)}</label><textarea rows="2" data-gqa="${i}" placeholder="${esc(q.hint||"")}">${esc((Q[s.area]||{})[i]||"")}</textarea></div>`).join("")}
+ <button type="button" class="btn" id="gqnext" style="width:100%;margin-top:18px">${si==steps.length-1?"Build my plan":"Next"}</button><button type="button" class="pushoff" id="gqskip">Skip this one</button>`)}
+function saveArea(){const s=steps[si],A=Q[s.area]=Q[s.area]||{};document.querySelectorAll("[data-gqa]").forEach(t=>A[t.dataset.gqa]=t.value.trim())}
+function finish(){const st2=(st.gpAns=st.gpAns||{});steps.forEach(s=>{st2[s.area]={sig:sig(s.area),answers:s.qs.map((q,i)=>({q:q.q,a:(Q[s.area]||{})[i]||""})).filter(x=>x.a)}});save(false);close();pass=true;const b=$("#gpdone");if(b)b.click();pass=false}
+async function loadQs(){const todo=areasWith().filter(a=>!(st.gpAns&&st.gpAns[a]&&st.gpAns[a].sig==sig(a)));if(!todo.length){finish();return}
+ ov(`<div class="gpload"><div class="gpspin"></div><h2>Getting to know your goals…</h2></div>`);
+ const tok=ME?await ME.getIdToken():"";
+ steps=(await Promise.all(todo.map(async a=>{try{const r=await fetch("/api/plan",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({mode:"questions",area:a,goal:goalsOf(a).join(" / "),answers:meCtx(),today:key(today())})});if(!r.ok)throw 0;const j=await r.json();return{area:a,goals:goalsOf(a),qs:(j.questions||[]).slice(0,4)}}catch(e){return null}}))).filter(s=>s&&s.qs.length);
+ if(!steps.length){finish();return}si=0;showArea()}
+// add what they told us to every plan request
+const F=window.fetch;window.fetch=function(u,o){try{if(String(u).includes("/api/plan")&&o&&o.body){const b=JSON.parse(o.body);if(b.mode=="plan"||b.mode=="section"){const A=((st.gpAns||{})[b.area]||{}).answers||[];b.answers=[...meCtx(),...A,...(b.answers||[])].slice(0,8);o=Object.assign({},o,{body:JSON.stringify(b)})}}}catch(e){}return F.call(this,u,o)};
+document.addEventListener("click",e=>{const t=e.target,id=t.id;
+ if(id=="gpdone"&&!pass){e.stopImmediatePropagation();e.preventDefault();Q={};if(!ME_().job||!ME_().time)showMe();else loadQs();return}
+ if(id=="gpqx"){close();return}
+ const c=t.closest("[data-gqt]");if(c){ME_().time=c.dataset.gqt;document.querySelectorAll(".gqc").forEach(x=>x.classList.toggle("on",x==c));return}
+ if(id=="gqme"){const j=$("#gqjob").value.trim();if(!j){toast("Tell me what you do first.");$("#gqjob").focus();return}if(!ME_().time){toast("Pick how much free time you have.");return}ME_().job=j;save(false);loadQs();return}
+ if(id=="gqnext"){saveArea();if(si<steps.length-1){si++;showArea()}else finish();return}
+ if(id=="gqskip"){Q[steps[si].area]={};if(si<steps.length-1){si++;showArea()}else finish();return}},true);
+const c=document.createElement("style");c.textContent=`#gpq{position:fixed;inset:0;z-index:160;background:linear-gradient(var(--d1,#f3f6e4),#fff 70%);overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 18px 40px}
+#gpq h1{font:500 24px/1.25 "Playfair Display",serif;margin:6px 0 6px}#gpq .gqh{font-size:21px}#gpq .lead{font-size:14.5px}
+.gqb{margin-top:18px}.gql{display:block;font:500 15px/1.4 Outfit;margin-bottom:8px}#gpq input,#gpq textarea{width:100%;font:400 15px/1.5 Outfit;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#e3e0d6);background:#fff;resize:none;box-sizing:border-box}
+.gqch{display:flex;flex-wrap:wrap;gap:8px}.gqc{all:unset;cursor:pointer;font:500 13.5px Outfit;padding:9px 14px;border-radius:99px;border:1px solid var(--line,#e3e0d6);background:#fff}.gqc.on{background:var(--pc);color:#fff;border-color:var(--pc)}`;document.head.appendChild(c);
+})();
 boot();
 </script>
 </body>

@@ -733,7 +733,7 @@ html:has(body[data-v=today]){background:var(--n2,#1d0a18)}body[data-v=today]{pad
   <p class="hint">Photos, videos and voice notes are not included in backups. They stay on this device, so save the special ones to your gallery too.</p>
  </div>
  <div class="card"><h2>Put it on your home screen</h2><p class="lead">Open it like an app, in one tap.</p>
-  <p style="margin:0"><b>iPhone:</b> in Safari, tap the Share button, then <b>Add to Home Screen</b>.<br><b>Android:</b> in Chrome, tap the three dots, then <b>Add to Home screen</b> or <b>Install app</b>.</p></div>
+  <p style="margin:0"><b>iPhone:</b> in Safari, tap the Share button, then <b>Add to Home Screen</b>.<br><b>Android:</b> in Chrome, tap the three dots, then <b>Add to Home screen</b> or <b>Install app</b>.</p><p style="margin:8px 0 0;font-size:13.5px;opacity:.75">After adding it, open it from the new icon and sign in once more. Your journal will be there.</p></div>
  <div class="card"><h2>Daily reminder</h2><p class="lead">A gentle nudge every day so you don't miss a moment. It goes into your phone's calendar.</p>
   <div class="lab">Remind me at</div><input type="time" id="remt" value="21:00" style="max-width:160px">
   <div class="tools" style="flex-direction:column;align-items:stretch"><button class="btn" id="remios">Add to iPhone calendar</button><button class="btn ghost" id="remg">Add to Google Calendar</button></div>
@@ -2258,7 +2258,7 @@ iabShow();
 const HSK="lt-hs-later";
 function hsCard(){if(isApp()||IAB)return"";const later=+localStorage.getItem(HSK)||0;if(Date.now()-later<5*864e5)return"";
  return`<div class="card hsn" id="hsn"><button type="button" class="hsx" id="hsx" aria-label="Not now">×</button><div class="hsr"><div class="hsic">📲</div><div><h2>Keep your journal safe</h2><p>Put Little Things on your home screen. It opens like an app, and your photos and voice notes are kept safer there.</p></div></div>
- ${isIOS?`<p class="hsst">Tap <b>Share</b> <svg viewBox="0 0 24 24" class="hsi"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg> at the bottom of your browser, then <b>Add to Home Screen</b>.</p>`:window._bip?`<button type="button" class="btn" id="hsgo" style="width:100%">Add to home screen</button>`:`<p class="hsst">Tap <b>⋮</b> at the top right of your browser, then <b>Add to Home screen</b> or <b>Install app</b>.</p>`}</div>`}
+ ${isIOS?`<p class="hsst">Tap <b>Share</b> <svg viewBox="0 0 24 24" class="hsi"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg> at the bottom of your browser, then <b>Add to Home Screen</b>. Then open it from the new icon and sign in once more. Your journal will be there.</p>`:window._bip?`<button type="button" class="btn" id="hsgo" style="width:100%">Add to home screen</button>`:`<p class="hsst">Tap <b>⋮</b> at the top right of your browser, then <b>Add to Home screen</b> or <b>Install app</b>. Then open it from the new icon and sign in once more. Your journal will be there.</p>`}</div>`}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window._bip=e;if(document.body.dataset.v=="home")renderHome()});
 const _rh38=renderHome;renderHome=function(){_rh38();const el=$("#home");if(!el)return;const h=hsCard();if(h){const t=document.createElement("div");t.innerHTML=h;const first=el.querySelector(".card");first?first.after(t.firstElementChild):el.prepend(t.firstElementChild)}};
 document.addEventListener("click",async e=>{if(e.target.closest("#hsx")){localStorage.setItem(HSK,String(Date.now()));const c=$("#hsn");if(c)c.remove();return}
@@ -2427,7 +2427,7 @@ const _hh41=homeHtml;homeHtml=function(){if(!live())return _hh41();const t=today
 const _ys41=homeHtml;
 if(typeof Y26K!=="undefined"){homeHtml=function(){let h=_ys41();if(key(today())===Y26K&&live())h=h.replace('<div class="h2c">',`<div class="card y26c" style="margin-bottom:14px"><div class="y26k">Today only</div><h2>Say goodbye to 2026</h2><p>Four quick questions to close the year well.</p><button class="btn" type="button" style="width:100%" onclick="document.querySelector('[data-y26]').click()">Write my goodbye</button></div><div class="h2c">`);return h}}
 hsCard=function(){if(isApp()||IAB)return"";const later=+localStorage.getItem(HSK)||0;if(Date.now()-later<5*864e5)return"";
- return`<details class="hsn2" id="hsn"><summary><span>📲</span>Add Little Things to your home screen<b>How</b></summary><p>${isIOS?"Tap <b>Share</b> at the bottom of your browser, then <b>Add to Home Screen</b>.":window._bip?`<button type="button" class="btn small" id="hsgo">Add it now</button>`:"Tap <b>⋮</b> at the top right of your browser, then <b>Add to Home screen</b>."}</p><button type="button" class="hsx" id="hsx" aria-label="Not now">×</button></details>`};
+ return`<details class="hsn2" id="hsn"><summary><span>📲</span>Add Little Things to your home screen<b>How</b></summary><p>${isIOS?"Tap <b>Share</b> at the bottom of your browser, then <b>Add to Home Screen</b>. Then open it from the new icon and sign in once more. Your journal will be there.":window._bip?`<button type="button" class="btn small" id="hsgo">Add it now</button>`:"Tap <b>⋮</b> at the top right of your browser, then <b>Add to Home screen</b>. Then open it from the new icon and sign in once more. Your journal will be there."}</p><button type="button" class="hsx" id="hsx" aria-label="Not now">×</button></details>`};
 const _rh41=renderHome;renderHome=function(){_rh41();const el=$("#home"),hs=$("#hsn");if(el&&hs&&!hs.classList.contains("hsn2")){hs.remove()}if(el&&hs&&hs.classList.contains("hsn2"))el.appendChild(hs)};
 
 /* the message after "I'm done for today" */
@@ -3025,7 +3025,7 @@ const hr=h=>`${(h%12)||12}:00 ${h<12?"AM":"PM"}`;
 const sel=h=>`<select id="pushhr" aria-label="Reminder time">${[5,6,7,8,9,10,11,12,18,19,20,21].map(x=>`<option value="${x}"${x==h?" selected":""}>${hr(x)}</option>`).join("")}</select>`;
 const SHARE=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
 const PLUS=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
-const steps=`<div class="a2s"><div class="a2i">${SHARE}</div><div><b>1.</b> Tap <b>Share</b> at the bottom of Safari</div></div><div class="a2s"><div class="a2i">${PLUS}</div><div><b>2.</b> Tap <b>Add to Home Screen</b></div></div><p class="a2n">Then open Little Things from your Home Screen. We'll ask you once, and you're set.</p>`;
+const steps=`<div class="a2s"><div class="a2i">${SHARE}</div><div><b>1.</b> Tap <b>Share</b> at the bottom of Safari</div></div><div class="a2s"><div class="a2i">${PLUS}</div><div><b>2.</b> Tap <b>Add to Home Screen</b></div></div><p class="a2n">Then open Little Things from your Home Screen and sign in once more. iPhone keeps it separate from Safari.</p>`;
 const cal=`<details class="pcal"><summary>Prefer a calendar reminder?</summary><div class="hrow2" style="margin-top:10px"><input type="time" id="gprt" value="${st.gprt||"07:00"}" aria-label="Reminder time"><button class="btn ghost small" id="gprg">Google Calendar</button><button class="btn ghost small" id="gpri">Phone calendar</button></div></details>`;
 const VAPID="BMAEID4_AIJEHcjKOQhpAFRIwRPNo9nVRSAJjwOZTekSCazUPmE-y3sy1OidzEh1L5rGZ4EZ8HpEM8_WrrqQybs";
 const u8=b=>{const p="=".repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(s,c=>c.charCodeAt(0))};
@@ -3292,7 +3292,7 @@ const standalone=()=>!!(navigator.standalone||matchMedia("(display-mode: standal
 const can=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const P=()=>(st.push=st.push||{});const hr=h=>`${(h%12)||12}:00 ${h<12?"AM":"PM"}`;
 const HOURS=[5,6,7,8,9,10,11,12,18,19,20,21];
-const STEPS=`<ol class="pcmst"><li>Tap <b>Share</b> at the bottom of Safari</li><li>Tap <b>Add to Home Screen</b></li><li>Open Little Things from your Home Screen</li></ol>`;
+const STEPS=`<ol class="pcmst"><li>Tap <b>Share</b> at the bottom of Safari</li><li>Tap <b>Add to Home Screen</b></li><li>Open it from your Home Screen and sign in once more</li></ol>`;
 window.__pushCard=function(){const p=P(),on=!!(p.on&&can()&&Notification.permission=="granted"&&p.morning!==false);
  if(on)return`<div class="pcm"><div class="pcmt"><b>🔔 Morning nudge is on</b><span>Every day at ${hr(p.hour||7)}</span></div><button type="button" class="pcmlink" id="pcmchg">Change</button></div>`;
  if(iOS&&!standalone())return`<div class="pcm"><div class="pcmt"><b>🔔 Get a nudge every morning</b><span>Add Little Things to your Home Screen first. <button type="button" class="pcmlink" id="pcmhow">How?</button></span></div></div><div id="pcmsteps" hidden>${STEPS}</div>`;
@@ -3399,6 +3399,33 @@ document.addEventListener("input",e=>{if(!e.target.dataset||!e.target.dataset.yg
 const c=document.createElement("style");c.textContent=`.wm{padding:16px 18px!important}.wmr+.wmr{margin-top:14px}.wm label{display:block;font:600 11px Outfit;letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
 .wm .wordin,.wm .mantrain{width:100%;font:400 16px/1.45 Outfit!important;text-align:left!important;padding:6px 0!important;border:0!important;border-bottom:1px solid var(--line,#e3e0d6)!important;background:none!important;border-radius:0!important;min-height:0!important;letter-spacing:0!important}
 .wm textarea.mantrain{height:auto!important;field-sizing:content;overflow:hidden}.wm small{display:block;font:400 11.5px Outfit;opacity:.5;margin-top:4px}`;document.head.appendChild(c);
+})();
+/* ===== v67: "Can't get in?" help, and counting who writes each week ===== */
+(()=>{const H=[
+ ["I forgot my PIN","On the PIN screen, tap <b>I forgot my PIN</b>. Type your password, then choose a new PIN. Your journal stays exactly as it was."],
+ ["I forgot my password","Tap <b>Email</b>, then <b>Forgot password?</b>. We'll email you a link to set a new one. After that, type your <b>recovery code</b> to open your old entries."],
+ ["I signed up with Google","Tap <b>Google</b> and pick the same Google account you used before. You don't need a password."],
+ ["I got a new phone, or added it to my home screen","Sign in with the same email or Google account. Your writing comes back by itself. Photos, videos and voice notes stay on the phone you took them on."],
+ ["I don't have my recovery code","If you can still get in, go to <b>Settings → Recovery code</b> and get a new one. If you forgot your password and have no code, your old entries can't be opened, not even by us. That's what keeps them private. You can start fresh with the same account."],
+ ["I'm still stuck","Email <a href=\"mailto:theladybirdng@gmail.com?subject=Little%20Things%20help\">theladybirdng@gmail.com</a> and tell us what you see. Never send your password or recovery code."]];
+function help(){let s=$("#cgish");if(s)s.remove();s=document.createElement("div");s.id="cgish";s.className="pask";
+ s.innerHTML=`<div class="paskb" role="dialog" aria-label="Help signing in"><div class="pushk">Help</div><h3>Can't get in?</h3><p class="lead" style="margin:2px 0 10px">Tap what's happening.</p><div class="cgil">${H.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div><button type="button" class="pushoff" id="cgix">Close</button></div>`;
+ document.body.appendChild(s);requestAnimationFrame(()=>s.classList.add("on"))}
+const link=()=>{const b=document.createElement("p");b.className="cgi";b.innerHTML=`<button type="button" class="cgib">Can't get in?</button>`;return b};
+function place(){const A=$("#auth");if(A&&!A.querySelector(".cgi")){const c=A.querySelector(".wrap>.card");if(c)c.after(link())}
+ const L=$("#lock .in");if(L&&!L.querySelector(".cgi")){const f=$("#lkalt")||$("#forgot");if(f)f.after(link())}
+ const rc=$("#rcrow")||document.querySelector('button.srow[data-sub="pw"]');if(rc&&!$("#cgirow")){const r=document.createElement("button");r.type="button";r.className="srow";r.id="cgirow";r.innerHTML=`<svg class="sic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sl">Help signing in</span><svg class="schev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;rc.after(r)}}
+new MutationObserver(place).observe(document.body,{childList:true,subtree:true});place();
+document.addEventListener("click",e=>{if(e.target.closest(".cgib,#cgirow")){help();return}if(e.target.id=="cgix"){const s=$("#cgish");if(s){s.classList.remove("on");setTimeout(()=>s.remove(),300)}}});
+// counting: one small note per day that this person wrote something. Only the date, never the words.
+const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+async function ping(){try{if(typeof ME=="undefined"||!ME)return;const now=new Date(),day=dk(now);let last="";try{last=localStorage.getItem("lt_act")||""}catch(_){}if(last==day+"|"+ME.uid)return;
+ const m=new Date(now);m.setDate(m.getDate()-((m.getDay()+6)%7));const t=await ME.getIdToken();
+ const r=await fetch("/api/active",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({week:dk(m),day})});if(r.ok)try{localStorage.setItem("lt_act",day+"|"+ME.uid)}catch(_){}}catch(e){}}
+let tm=null;document.addEventListener("input",e=>{const t=e.target;if(!t||t.closest("#auth,#lock,#gpq,.pask"))return;if(!/TEXTAREA|INPUT/.test(t.tagName)&&!t.isContentEditable)return;clearTimeout(tm);tm=setTimeout(ping,4000)});
+const c=document.createElement("style");c.textContent=`.cgi{text-align:center;margin:12px 0 0}.cgib{all:unset;cursor:pointer;font:500 13px Outfit;color:var(--pc);text-decoration:underline;opacity:.85}#auth .cgi{margin-top:14px}
+.cgil details{border-bottom:1px solid var(--line,#e3e0d6);padding:12px 2px}.cgil details:last-child{border:0}.cgil summary{cursor:pointer;font:500 15px Outfit;list-style:none;display:flex;justify-content:space-between}.cgil summary:after{content:"+";opacity:.5}.cgil details[open] summary:after{content:"–"}.cgil summary::-webkit-details-marker{display:none}.cgil p{margin:8px 0 2px;font:400 14px/1.55 Outfit;opacity:.85}.cgil a{color:var(--pc)}
+#cgish .paskb{max-height:85vh;overflow:auto}`;document.head.appendChild(c);
 })();
 boot();
 </script>

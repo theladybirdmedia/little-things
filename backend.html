@@ -66,6 +66,9 @@ td.e{white-space:normal;word-break:break-all}
    <div class="kpi"><small>Finished setup</small><b id="k4">0</b></div>
   </div>
   <div class="card"><h2>New sign-ups, last 14 days</h2><div class="bars" id="bars"></div></div>
+  <div class="card"><h2>Still writing</h2><p class="msg" style="margin:-4px 0 12px">How many people wrote in their journal each week. Only the number of people, never what they wrote.</p>
+   <div class="kpis" style="margin:0 0 14px"><div class="kpi"><small>Wrote this week</small><b id="w1">–</b></div><div class="kpi"><small>Wrote today</small><b id="w2">–</b></div><div class="kpi"><small>Ever wrote</small><b id="w3">–</b></div></div>
+   <div class="bars" id="wbars"></div><p class="msg" id="wmsg" hidden></p></div>
   <div class="card"><h2>Most used features</h2><div class="fh"><button type="button" data-fm="people" class="on">By people</button><button type="button" data-fm="times">By times used</button></div><div class="fu" id="fu"></div><p class="msg" id="fuempty" hidden>No usage yet. It fills in as people use the journal.</p></div>
   <div class="card"><h2 id="rvh">Reviews</h2><div class="rv" id="rv"></div><p class="msg" id="rvempty" hidden>No reviews yet. They'll show here when people send one from the journal menu.</p></div>
   <div class="card">
@@ -102,7 +105,7 @@ async function load(){
  try{
   const snap=await F.getDocs(F.collection(db,"signups"));
   ROWS=snap.docs.map(d=>d.data()).sort((a,b)=>String(b.created||"").localeCompare(String(a.created||"")));
-  $("#gate").hidden=true;$("#dash").hidden=false;draw();
+  $("#gate").hidden=true;$("#dash").hidden=false;draw();loadActive();
  }catch(e){
   $("#gate").hidden=false;$("#dash").hidden=true;
   $("#gerr").textContent=e&&e.code=="permission-denied"?"This Google account isn't allowed to see sign-ups. Sign out and use the owner's account.":"Couldn't load sign-ups. Check your internet and refresh.";
@@ -110,6 +113,11 @@ async function load(){
  }
 }
 
+async function loadActive(){try{const t=await auth.currentUser.getIdToken();const r=await fetch("/api/stats",{headers:{Authorization:"Bearer "+t}});if(!r.ok)throw 0;const j=await r.json();
+ const mon=d=>{const x=new Date(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);x.setHours(0,0,0,0);return x};const now=new Date(),W=[];for(let i=7;i>=0;i--){const d=mon(now);d.setDate(d.getDate()-7*i);W.push(d)}
+ const cnt=W.map(d=>j.weeks[dkey(d)]||0),mx=Math.max(1,...cnt);$("#w1").textContent=cnt[cnt.length-1];$("#w2").textContent=j.days[dkey(now)]||0;$("#w3").textContent=j.people;
+ $("#wbars").innerHTML=W.map((d,i)=>`<div class="bar" title="${cnt[i]} people wrote in the week of ${d.toDateString()}"><em>${cnt[i]||""}</em><i style="height:${Math.round(cnt[i]/mx*100)}%"></i><span>${d.getDate()}/${d.getMonth()+1}</span></div>`).join("");
+ if(!j.people){$("#wmsg").hidden=false;$("#wmsg").textContent="No writing recorded yet. This starts counting from today."}}catch(e){$("#wmsg").hidden=false;$("#wmsg").textContent="Couldn't load this right now. Refresh to try again."}}
 function draw(){
  const now=new Date(),tk=dkey(now),wk=new Date(now);wk.setDate(wk.getDate()-6);wk.setHours(0,0,0,0);
  $("#k1").textContent=ROWS.length;

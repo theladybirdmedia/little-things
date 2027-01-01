@@ -3095,10 +3095,11 @@ const c=document.createElement("style");c.textContent=`.vCtabs{display:flex;back
 .paskb{width:100%;max-width:480px;background:var(--bg,#f7f5ee);border-radius:26px 26px 0 0;padding:22px 22px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s;text-align:left}.pask.on .paskb{transform:none}
 .paskb h3{font:500 21px/1.25 "Playfair Display",serif;margin:4px 0 4px}`;document.head.appendChild(c);
 })();
+
 /* ===== v60: beautiful journal download ===== */
 (()=>{const _old=readable;
 readable=function(o){o=o||{};const sec=o.sec||"all",mf=/^\d{4}-\d{2}$/.test(sec)?sec:"";const inc=x=>sec=="all"||sec==x;
- const ks=Object.keys(st.days).filter(k=>(hasEntry(st.days[k])||((o.vt||{})[k]||[]).length)&&!/^2026/.test(k)&&(sec=="all"||sec=="months"||(mf&&k.startsWith(mf)))).sort();const showDays=sec=="all"||sec=="months"||!!mf;
+ const ks=Object.keys(st.days).filter(k=>(hasEntry(st.days[k])||((o.vt||{})[k]||[]).length||((o.ph||{})[k]||[]).length)&&!/^2026/.test(k)&&(sec=="all"||sec=="months"||(mf&&k.startsWith(mf)))).sort();const showDays=sec=="all"||sec=="months"||!!mf;
  const t=THEMES[st.theme]||THEMES.Burgundy,pc=t[0],pc2=t[1]||t[0];const ra=(h,a)=>{const m=String(h).replace('#','');const f=m.length==3?m.split('').map(x=>x+x).join(''):m;const n=parseInt(f.slice(0,6),16);return isNaN(n)?`rgba(0,0,0,${a})`:`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
  const E=s=>esc(s||"").replace(/\n/g,"<br>");const blk=(l,v)=>v?`<div class="b"><div class="l">${l}</div><div class="v">${v}</div></div>`:"";const list=a=>a.length?`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";
  const FD=d=>`${DAYS[d.getDay()]} ${d.getDate()}`;
@@ -3106,7 +3107,7 @@ readable=function(o){o=o||{};const sec=o.sec||"all",mf=/^\d{4}-\d{2}$/.test(sec)
  const days=!showDays?"":ks.map(k=>{const e=st.days[k],d=fromKey(k);
   const g=[e.g0,e.g1,e.g2].filter(Boolean).map(esc).concat((e.gfree||"").split("\n").map(s=>s.trim()).filter(Boolean).map(esc));gcount+=g.length;
   const p=(e.prio||[]).filter(x=>x&&x.t),h=Object.keys(e.habits||{}).filter(x=>e.habits[x]),im=[e.i0,e.i1,e.i2].filter(Boolean).map(esc),td=(e.todos||[]).filter(x=>x.t),md=e.media||{};
-  const mdl=[md.photo&&md.photo+" photos",md.video&&md.video+" videos",md.voice&&md.voice+" voice notes"].filter(Boolean);
+  const mdl=[md.photo&&!((o.ph||{})[k]||[]).length&&md.photo+" photos",md.video&&md.video+" videos",md.voice&&md.voice+" voice notes"].filter(Boolean);
   const notes=(e.notes||[]).filter(n=>n.t||n.b);ncount+=notes.length+(e.diary?1:0);
   const chips=[e.mood&&`<span class="c">${esc(e.mood)}</span>`,e.energy&&`<span class="c">Energy ${esc(e.energy)}/5</span>`].filter(Boolean).join("");
   const mk=key(d).slice(0,7);let head="";if(mk!=lastM){lastM=mk;head=`<div class="month pg" data-toc="${MONTHS[d.getMonth()]}"><b>${MONTHS[d.getMonth()]}</b><span>${d.getFullYear()}</span></div>`}
@@ -3115,14 +3116,14 @@ readable=function(o){o=o||{};const sec=o.sec||"all",mf=/^\d{4}-\d{2}$/.test(sec)
   ${e.answer?blk(esc(PROMPTS[(doy(d)+(e.qo||0))%PROMPTS.length]),E(e.answer)):""}${h.length?blk("Habits",h.map(esc).join(" · ")):""}${td.length?blk("To-do",list(td.map(x=>(x.d?"✓ ":"")+esc(x.t)))):""}
   ${blk("Things I did to improve",list(im)+(e.ifree?E(e.ifree):""))}${e.tweet?blk("Today in one line",`“${esc(e.tweet)}”`):""}
   ${notes.map(n=>`<div class="n">${n.t&&n.t!="Dear diary"?`<div class="nt">${esc(n.t)}</div>`:""}“${E(n.b)}”</div>`).join("")}${e.diary?`<div class="n">“${E(e.diary)}”</div>`:""}
-  ${((o.vt||{})[k]||[]).map(v=>`<div class="vn"><div class="vl">🎙 Voice note · ${v.tm} · written out</div>${v.text?E(v.text):"<i>Nothing was said in this one.</i>"}</div>`).join("")}${mdl.length?`<div class="media">Also saved on my phone: ${mdl.join(", ")}</div>`:""}</div></article>`}).join("");
+  ${((o.ph||{})[k]||[]).length?`<div class="ph">${o.ph[k].map(u=>`<img src="${u}" alt="">`).join("")}</div>`:""}${((o.vt||{})[k]||[]).map(v=>`<div class="vn"><div class="vl">🎙 Voice note · ${v.tm} · written out</div>${v.text?E(v.text):"<i>Nothing was said in this one.</i>"}</div>`).join("")}${mdl.length?`<div class="media">Also saved on my phone: ${mdl.join(", ")}</div>`:""}</div></article>`}).join("");
  const rows=a=>a.filter(Boolean).join("");
  const wk=!showDays?"":Object.keys(st.weeks||{}).filter(k=>sec!="all"&&sec!="months"?k.startsWith(mf):true).sort().map(k=>{const r=st.weeks[k],d=fromKey(k);const L=rows(WQ.map(([f,q])=>blk(esc(q),E(r[f]))))+rows([0,1,2].map(i=>r["f"+i]?blk("Focus",E(r["f"+i])):""));return L?`<article class="day"><div class="hd"><b>Week of ${d.getDate()} ${MONTHS[d.getMonth()]}</b></div><div class="bd">${L}</div></article>`:""}).join("");
  const mo=!showDays?"":Object.keys(st.months||{}).filter(k=>mf?k.startsWith(mf):true).sort().map(k=>{const r=st.months[k];const L=rows(MQ.map(([f,q])=>blk(esc(q),E(r[f]))));const sc=AREAS.map((a,i)=>r["s"+i]?`<span class="c">${esc(a)} ${r["s"+i]}</span>`:"").join("");return L||sc?`<article class="day"><div class="hd"><b>${MONTHS[+k.slice(5)-1]} review</b><div>${sc}</div></div><div class="bd">${L}</div></article>`:""}).join("");
  // Goodbye 2026
  const yk=Object.keys(st.days).find(k=>{const y=st.days[k].y26;return y&&["feel","leave","better","ahead"].some(f=>(y[f]||"").trim())});
  const Q26=[["feel","How do you feel about 2026?"],["leave","What are you not taking into 2027?"],["better","What will you do better in 2027?"],["ahead","What are you looking forward to?"]];
- const y26=inc("y26")&&yk?`<div class="sec pg y" data-toc="Goodbye 2026"><small>The last page of 2026</small><b>Goodbye, 2026</b></div>${Q26.filter(([f])=>(st.days[yk].y26[f]||"").trim()).map(([f,q])=>`<article class="day yd"><div class="hd"><b>${q}</b></div><div class="bd"><div class="yv">${E(st.days[yk].y26[f])}</div></div></article>`).join("")}`:"";
+ const y26=inc("y26")&&yk?`<div class="sec pg y" data-toc="Goodbye 2026"><small>The last page of 2026</small><b>Goodbye, 2026</b></div>${Q26.filter(([f])=>(st.days[yk].y26[f]||"").trim()).map(([f,q])=>`<article class="day yd"><div class="hd"><b>${q}</b></div><div class="bd"><div class="yv">${E(st.days[yk].y26[f])}</div></div></article>`).join("")}${((o.ph||{})[yk]||[]).length?`<article class="day yd"><div class="hd"><b>2026's moments</b></div><div class="bd"><div class="ph">${o.ph[yk].map(u=>`<img src="${u}" alt="">`).join("")}</div></div></article>`:""}`:"";
  // 2027 plan
  const gf=st.gf||{},gp=st.gp||{},units=Object.keys(gp).filter(k=>gp[k]&&gp[k].months&&gf[k]);
  const SN=["January to March","April to June","July to September","October to December"];
@@ -3147,7 +3148,7 @@ readable=function(o){o=o||{};const sec=o.sec||"all",mf=/^\d{4}-\d{2}$/.test(sec)
 .day{background:#fffdf9;border-radius:18px;overflow:hidden;margin:0 0 16px;break-inside:avoid}.hd{background:${pc};color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px}.hd b{font:500 21px/1.3 "Playfair Display",serif}.hd>div{flex:none}
 .c{display:inline-block;font:500 12px Outfit;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:99px;margin-left:6px}.bd{padding:18px 22px 8px}
 .b{margin:0 0 12px}.l{font:600 10.5px Outfit;letter-spacing:.16em;text-transform:uppercase;opacity:.5;margin-bottom:2px}.v{font:400 15px/1.6 Outfit}.v ul{margin:0;padding-left:18px}
-.n{font:500 23px/1.35 Caveat,cursive;color:${pc};margin:4px 0 12px}.nt{font:600 10.5px Outfit;letter-spacing:.16em;text-transform:uppercase;opacity:.55}.vn{border-left:3px solid ${pc};background:${ra(pc,.05)};border-radius:4px 12px 12px 4px;padding:10px 14px;margin:6px 0 14px;font:400 15px/1.6 Outfit}.vl{font:600 10.5px Outfit;letter-spacing:.14em;text-transform:uppercase;color:${pc};margin-bottom:4px}.media{font:400 12.5px Outfit;opacity:.55;margin:0 0 12px}
+.n{font:500 23px/1.35 Caveat,cursive;color:${pc};margin:4px 0 12px}.nt{font:600 10.5px Outfit;letter-spacing:.16em;text-transform:uppercase;opacity:.55}.vn{border-left:3px solid ${pc};background:${ra(pc,.05)};border-radius:4px 12px 12px 4px;padding:10px 14px;margin:6px 0 14px;font:400 15px/1.6 Outfit}.vl{font:600 10.5px Outfit;letter-spacing:.14em;text-transform:uppercase;color:${pc};margin-bottom:4px}.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px}.ph img{width:100%;aspect-ratio:1;display:block;border-radius:12px}.media{font:400 12.5px Outfit;opacity:.55;margin:0 0 12px}
 .yd .hd{background:#2b2035}.yd .hd b{color:#f2d479}.yv{font:500 22px/1.4 Caveat,cursive;color:#2b2035;margin-bottom:12px}
 .qs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qs div{background:${ra(pc,.06)};border-radius:12px;padding:10px 12px;font:400 14px/1.45 Outfit}.qs small,.ms small{display:block;font:600 10px Outfit;letter-spacing:.14em;text-transform:uppercase;color:${pc};opacity:.8}
 .ms div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid #eee7db;font:400 14px/1.45 Outfit}.ms div:last-child{border:0}.ms small{width:34px;flex:none;padding-top:2px}
@@ -3188,8 +3189,15 @@ async function saveVoices(V){const files=V.map(v=>new File([v.blob],vName(v),{ty
  for(const f of files){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();await new Promise(r=>setTimeout(r,450));setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}}
 function voiceAsk(n){return new Promise(res=>{const b=document.querySelector("#dlsh .paskb");if(!b)return res(false);b.innerHTML=`<div class="pushk">Voice notes</div><h3>You have ${n} voice note${n==1?"":"s"}</h3><p class="lead" style="margin:2px 0 14px">A PDF can't play sound. Want me to write ${n==1?"it":"them"} out as text in your PDF? It takes about a minute.</p><button type="button" class="btn" id="vyes" style="width:100%">Yes, write ${n==1?"it":"them"} out</button><button type="button" class="btn ghost" id="vno" style="width:100%;margin-top:10px">No, download without ${n==1?"it":"them"}</button><p class="hint" style="margin:12px 0 0;text-align:center;font-size:12.5px;opacity:.6">Your voice notes are sent privately to Google's AI to be written out.</p><div id="vprog" class="hint" style="text-align:center;margin-top:10px"></div>`;
  b.querySelector("#vyes").onclick=()=>res(true);b.querySelector("#vno").onclick=()=>res(false)})}
+
+async function sqThumb(blob,n){const bm=await createImageBitmap(blob);const s=Math.min(bm.width,bm.height),c=document.createElement("canvas");c.width=c.height=n;c.getContext("2d").drawImage(bm,(bm.width-s)/2,(bm.height-s)/2,s,s,0,0,n,n);try{bm.close&&bm.close()}catch(_){}return c.toDataURL("image/jpeg",.72)}
+async function myPhotos(sec){const mf=/^\d{4}-\d{2}$/.test(sec)?sec:"";const all=typeof mAllLocal=="function"?await mAllLocal():[];const out={};
+ for(const x of all.filter(x=>x&&x.type=="photo"&&x.blob&&x.day&&(!x.uid||x.uid==(st.uid||""))).sort((a,b)=>a.t-b.t)){
+  const is26=/^2026/.test(x.day);if(is26?!(sec=="all"||sec=="y26"):!(sec=="all"||sec=="months"||(mf&&x.day.startsWith(mf))))continue;
+  const L=out[x.day]=out[x.day]||[];if(L.length>=6)continue;try{L.push(await sqThumb(x.blob,360))}catch(_){}}
+ return out}
 const closeDl=()=>{const s=$("#dlsh");if(s){s.classList.remove("on");setTimeout(()=>s.remove(),300)}};
-async function makePdf(sec,vt){sec=sec||"all";const month=/^\d{4}-\d{2}$/.test(sec)?sec:"";const pc=(THEMES[st.theme]||THEMES.Burgundy)[0];const html=readable({sec,pdf:1,vt});const fr=document.createElement("iframe");fr.style.cssText="position:fixed;left:-10000px;top:0;width:760px;height:1100px;border:0;opacity:0";document.body.appendChild(fr);
+async function makePdf(sec,vt,ph){sec=sec||"all";const month=/^\d{4}-\d{2}$/.test(sec)?sec:"";const pc=(THEMES[st.theme]||THEMES.Burgundy)[0];const html=readable({sec,pdf:1,vt,ph});const fr=document.createElement("iframe");fr.style.cssText="position:fixed;left:-10000px;top:0;width:760px;height:1100px;border:0;opacity:0";document.body.appendChild(fr);
  try{const d=fr.contentDocument;d.open();d.write(html.replace("</head>",LIB.map(u=>`<script src="${u}"><\/script>`).join("")+"</head>"));d.close();
   const w=fr.contentWindow;for(let i=0;i<150&&!(w.html2canvas&&w.jspdf);i++)await new Promise(r=>setTimeout(r,100));if(!(w.html2canvas&&w.jspdf))throw new Error("lib");
   try{await w.document.fonts.ready}catch(_){}await new Promise(r=>setTimeout(r,300));
@@ -3225,8 +3233,55 @@ document.addEventListener("click",async e=>{const id=e.target.id;
      if(text!==undefined){(vt[v.day]=vt[v.day]||[]).push({tm:tmOf(v.t),text:text===null?"This voice note was too long to write out. It's in your voice notes download.":text})}i++}
     if(fail)toast(fail==V.length?"Couldn't write out your voice notes right now. Making your PDF without them.":"Some voice notes couldn't be written out. The rest are in your PDF.")}}
   const p=document.querySelector("#dlsh .paskb");if(p)p.innerHTML=`<div class="pushk">Download</div><h3>Preparing your journal…</h3><p class="lead" style="margin:2px 0 8px">This takes a few seconds. Keep this page open.</p>`;
-  try{await makePdf(m,vt);closeDl();toast("Your journal is ready 💛")}catch(x){closeDl();toast("Couldn't make the PDF. Check your connection and try again.")}}},true);
+  let ph=null;try{ph=await myPhotos(m)}catch(_){}try{await makePdf(m,vt,ph);closeDl();toast("Your journal is ready 💛")}catch(x){closeDl();toast("Couldn't make the PDF. Check your connection and try again.")}}},true);
 const c=document.createElement("style");c.textContent=`.dlos{max-height:42vh;overflow:auto;margin:0 -4px}.dlo{display:flex;align-items:center;gap:12px;padding:11px 6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent);cursor:pointer}.dlo:last-child{border:0}.dlo input{width:20px;height:20px;accent-color:var(--pc);flex:none;margin:0}.dlo b{display:block;font:500 15.5px "Outfit"}.dlo small{display:block;font:400 12.5px "Outfit";opacity:.6}`;document.head.appendChild(c);
+})();
+/* ===== v61: recovery code in Settings ===== */
+(()=>{const ok=()=>!!st.rcSaved;
+const ICON=`<svg class="sic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CHEV='<svg class="schev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const _rs61=renderSet;renderSet=function(){_rs61.apply(this,arguments);try{const pw=document.querySelector('button.srow[data-sub="pw"]');if(!pw||typeof ME=="undefined"||!ME)return;let r=$("#rcrow");if(!r){r=document.createElement("button");r.type="button";r.className="srow";r.id="rcrow";pw.after(r)}
+ r.innerHTML=`${ICON}<span class="sl">Recovery code</span><span class="sv">${ok()?"Saved ✓":`<i class="rcdot"></i>Not saved`}</span>${CHEV}`}catch(e){}};
+function sheet(){let s=$("#rcsh");if(s)s.remove();s=document.createElement("div");s.id="rcsh";s.className="pask";
+ s.innerHTML=`<div class="paskb" role="dialog" aria-label="Recovery code"><div class="pushk">Keep your journal safe</div><h3>Your recovery code</h3><p class="lead" style="margin:2px 0 12px">Your journal is locked so only you can read it. If you ever forget your password, your recovery code is the only way to open it. Nobody else can see your code, not even us, so we can't send it to you.</p>
+ ${ok()?`<p class="lead" style="margin:0 0 12px"><b style="font-weight:600">You saved a code on ${new Date(st.rcSaved).getDate()} ${MONTHS[new Date(st.rcSaved).getMonth()]}.</b> Lost it? Make a new one. Your old code will stop working.</p>`:`<p class="lead" style="margin:0 0 12px"><b style="font-weight:600">You haven't saved one yet.</b> It takes 10 seconds.</p>`}
+ <button class="btn" type="button" id="rcget" style="width:100%">${ok()?"Make a new recovery code":"Get my recovery code"}</button><button class="pushoff" type="button" id="rcx">Not now</button></div>`;
+ document.body.appendChild(s);requestAnimationFrame(()=>s.classList.add("on"))}
+const close=()=>{const s=$("#rcsh");if(s){s.classList.remove("on");setTimeout(()=>s.remove(),300)}};
+document.addEventListener("click",async e=>{const t=e.target.closest("#rcrow");if(t){sheet();return}const id=e.target.id;
+ if(id=="rcx"){close();return}
+ if(id=="rcok"){st.rcSaved=Date.now();save(false);setTimeout(()=>{try{renderSet()}catch(_){}},50)}
+ if(id=="rcget"){if(typeof DEK=="undefined"||!DEK){toast("Connect to the internet and sign in to do this.");return}const b=e.target;b.disabled=true;b.textContent="Making your code…";try{const rc=await newRc();close();showRc(rc,true)}catch(err){b.disabled=false;b.textContent="Get my recovery code";toast(typeof aerr=="function"?aerr(err):"Couldn't make a code. Check your connection.")}}});
+const c=document.createElement("style");c.textContent=`.rcdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d0583a;margin-right:6px;vertical-align:middle}`;document.head.appendChild(c);
+})();
+/* ===== v62: new sign-in and PIN screens ===== */
+(()=>{const nm=()=>(st.user||st.name||"").split(" ")[0];
+const _as62=authShow;authShow=function(m){_as62(m);const A=$("#auth"),pk=m=="pick";A.classList.toggle("pk",pk);
+ let av=$("#pkav");if(pk){const h=A.querySelector(".hero .wrap");if(!av){av=document.createElement("div");av.id="pkav";av.className="pkav";h.prepend(av)}av.innerHTML=avHtml();
+  $("#ah").textContent=nm()?"Welcome back, "+nm():"Welcome back";$("#al").textContent="Open your journal";
+  if(!$("#pkor")){const o=document.createElement("div");o.id="pkor";o.className="pkor";o.textContent="or";$("#pkpin").after(o);const t=document.createElement("div");t.className="pktwo";o.after(t);t.append($("#pkg"),$("#pkem"))}
+  const g=$("#pkg");[...g.childNodes].forEach(n=>{if(n.nodeType==3&&n.textContent.trim())n.textContent="Google"});$("#pkem").innerHTML="✉️&nbsp; Email"}};
+function lockLook(){const L=$("#lock");if(!L.classList.contains("on"))return;const i=L.querySelector(".in");let av=$("#lkav");if(!av){av=document.createElement("div");av.id="lkav";av.className="pkav";i.prepend(av)}av.innerHTML=avHtml();
+ const open=pinMode=="open";if(open&&/^Welcome back/.test($("#lockhi").textContent))$("#lockhi").textContent=nm()?"Welcome back, "+nm():"Welcome back";
+ let al=$("#lkalt");if(!al){al=document.createElement("div");al.id="lkalt";al.className="lkalt";al.innerHTML='or <button type="button" id="lkother">use Google or email</button>';$("#forgot").after(al)}al.hidden=!(open&&typeof ME!="undefined"&&ME)}
+new MutationObserver(lockLook).observe($("#lock"),{attributes:true,attributeFilter:["class"]});
+document.addEventListener("click",e=>{if(e.target.id=="lkother"){$("#lock").classList.remove("on");authShow("pick")}});
+const c=document.createElement("style");c.textContent=`
+#auth.pk .hero .wrap{text-align:center}#auth.pk .hero small{display:none}#auth.pk.on{display:flex!important;flex-direction:column;justify-content:center;min-height:100%}#auth.pk .hero{padding-top:0!important}#auth.pk>.wrap{padding-bottom:20px}#auth.pk>.wrap>.card+*{margin-top:22px!important}#auth.pk #ah{font-size:24px!important;line-height:1.2!important}#auth.pk #al{margin-top:6px!important;opacity:.75;font-size:14px!important}
+#auth.pk .wrap>.card{margin:24px auto 0!important;max-width:310px;padding:16px 14px 12px!important;background:rgba(255,255,255,.45)!important;box-shadow:none!important;border:1px solid rgba(30,50,30,.08)!important;border-radius:22px!important}#auth.pk #pkpin{min-height:44px!important;font-size:14.5px!important}#auth.pk .pktwo>*{min-height:40px!important;font-size:13.5px!important}#auth.pk .pktwo{gap:8px}#auth.pk .pkor{margin:14px 0 12px;font-size:11px}#auth.pk #pkso{font-size:13px!important}#auth.pk #apick p{margin-top:12px!important}
+#auth.pk>.wrap>*:not(.card){font-size:12.5px!important}#auth.pk>.wrap>*:not(.card) *{font-size:inherit!important}#auth.pk .wrap>.card>*:not(#apick){display:none}
+.pkav{width:60px;height:60px;border-radius:50%;background:var(--pc);color:#fff;font:500 26px 'Playfair Display',serif;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 0 0 5px rgba(255,255,255,.7);overflow:hidden}.pkav img{width:100%;height:100%;object-fit:cover}
+.pkor{display:flex;align-items:center;gap:10px;margin:18px 0 14px;font:500 12px Outfit;letter-spacing:.14em;text-transform:uppercase;opacity:.5}.pkor:before,.pkor:after{content:'';flex:1;height:1px;background:currentColor;opacity:.4}
+.pktwo{display:flex;gap:10px}.pktwo>*{flex:1;margin:0!important;min-height:52px!important;font-size:15px!important;padding:0 8px!important;width:auto!important}
+#lock{background:linear-gradient(180deg,#f7f5ee,#e8efe4)!important;color:#1d2a1f!important;animation:none!important}#lock .orb,#lock .seal{display:none!important}#lock .in>small{display:none}
+#lock .pkav{width:52px;height:52px;font-size:22px;box-shadow:0 0 0 4px #fff;margin-bottom:12px}
+#lockhi{color:#1d2a1f!important;font:500 22px/1.2 'Playfair Display',serif!important;margin:0}#lock .in>p{color:#5b6656!important;font-size:14px!important;margin-top:4px!important;opacity:1!important}
+#lock .pdots{display:flex;gap:14px;margin:22px 0 6px;justify-content:center}#lock .pdots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--pc);background:transparent}#lock .pdots i.f{background:var(--pc)}#lock .pdots.bad i{border-color:#c0392b}
+#lock .err{color:#c0392b!important}
+#lock .keys button{background:#fff!important;color:#1d2a1f!important;box-shadow:0 1px 6px rgba(30,50,30,.07);width:62px!important;height:62px!important;font:400 24px Outfit!important}#lock .keys button:active{background:#eef2ea!important}
+#lock .keys button.t{background:none!important;box-shadow:none;color:var(--pc)!important;font:500 13px Outfit!important}#lock #keys{margin-top:22px;gap:14px 26px!important}
+#lock .forgot{color:var(--pc)!important;font-size:14px!important}#lock .ltag{color:#8a9684!important;font:500 11.5px Outfit!important;margin-top:10px!important}
+.lkalt{color:#6b7566;font:400 13px Outfit;margin-top:4px}.lkalt button{all:unset;cursor:pointer;color:var(--pc);text-decoration:underline}`;document.head.appendChild(c);
 })();
 boot();
 </script>

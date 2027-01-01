@@ -729,7 +729,7 @@ html:has(body[data-v=today]){background:var(--n2,#1d0a18)}body[data-v=today]{pad
  <div class="card"><h2>Keep your journal safe</h2>
   <p class="lead">Your writing is locked with your password and saved to your account, so it comes back if you change or lose your phone. Only you can read it. You can also download your own copy anytime.</p>
   <div class="tools"><button class="btn" id="bk">Download a backup</button><button class="btn ghost" id="rs">Restore from a backup</button><input type="file" id="rsf" accept=".json,application/json" hidden></div>
-  <div class="tools"><button class="btn ghost" id="readable">Download my journal to read or print</button></div>
+  <div class="tools"><button class="btn ghost" id="readable">Download as PDF</button></div>
   <p class="hint">Photos, videos and voice notes are not included in backups. They stay on this device, so save the special ones to your gallery too.</p>
  </div>
  <div class="card"><h2>Put it on your home screen</h2><p class="lead">Open it like an app, in one tap.</p>
@@ -1900,8 +1900,8 @@ function setMain(){let el=$("#setnew");if(!el){el=document.createElement("div");
  <div class="ssec"><small>Backup</small><div class="sgrp">
  <button type="button" class="srow" data-sdo="bk">${sic("dl")}<span class="sl">Download a backup</span>${schev}</button>
  <button type="button" class="srow" data-sdo="rs">${sic("up")}<span class="sl">Restore from a backup</span>${schev}</button>
- <button type="button" class="srow" data-sdo="readable">${sic("book")}<span class="sl">Download to read or print</span>${schev}</button></div>
- <p class="shint">A backup is for restoring your journal on a new phone, not for reading. To read or print it, use Download to read or print. Photos, videos and voice notes aren't in backups.</p></div>
+ <button type="button" class="srow" data-sdo="readable">${sic("book")}<span class="sl">Download as PDF</span>${schev}</button></div>
+ <p class="shint">A backup is for restoring your journal on a new phone, not for reading. To read or print it, use Download as PDF. Photos, videos and voice notes aren't in backups.</p></div>
  <div class="ssec"><small>Account and privacy</small><div class="sgrp">
  <button type="button" class="srow" data-sub="pw">${sic("key")}<span class="sl">Change email or password</span>${schev}</button>
  <button type="button" class="srow" data-sdo="aswitch">${sic("swap")}<span class="sl">Switch account</span>${schev}</button>

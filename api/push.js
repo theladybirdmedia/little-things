@@ -30,11 +30,16 @@ module.exports = async (req, res) => {
   try {
     if (b.action === "unsub") { await ref.set({ on: false, at: Date.now() }, { merge: true }); return res.json({ ok: true }); }
     if (b.action === "time") { await ref.set({ hour, tz, at: Date.now() }, { merge: true }); return res.json({ ok: true }); }
+    const extra = {};
+    if (typeof b.morning === "boolean") extra.morning = b.morning;
+    if (typeof b.jon === "boolean") extra.jon = b.jon;
+    if (b.jhour !== undefined) extra.jhour = Math.max(0, Math.min(23, parseInt(b.jhour, 10) || 21));
+    if (b.action === "set") { await ref.set({ ...extra, ...(b.hour !== undefined ? { hour } : {}), tz, at: Date.now() }, { merge: true }); return res.json({ ok: true }); }
     const sub = b.sub;
     if (!sub || !sub.endpoint || !sub.keys) return res.status(400).json({ error: "no subscription" });
-    await ref.set({ on: true, sub, hour, tz, name: String(b.name || "").slice(0, 40), plan: !!b.plan, at: Date.now() }, { merge: true });
+    await ref.set({ on: true, sub, hour, tz, name: String(b.name || "").slice(0, 40), plan: !!b.plan, ...extra, at: Date.now() }, { merge: true });
     if (b.action === "sub" || b.action === "test") {
-      await P.send(sub, { title: "You're all set ✨", body: "This is how your morning nudge from Little Things will look.", url: "/signup", tag: "lt-test" });
+      await P.send(sub, { title: "You're all set ✨", body: "This is how your nudges from Little Things will look.", url: "/signup", tag: "lt-test" });
     }
     return res.json({ ok: true });
   } catch (e) { return res.status(500).json({ error: "failed" }); }

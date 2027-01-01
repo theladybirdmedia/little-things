@@ -35,8 +35,20 @@ function message(d, date) {
   const i = parseInt(date.replace(/-/g, ""), 10) % L.length;
   return { title: `Good morning${n ? ", " + n : ""} ☀️`, body: L[i], url: "/signup" };
 }
+const LINES_J = [
+  "How was your day? Even 2 minutes counts.",
+  "Write down one little thing from today.",
+  "What made you smile today? Save it before you forget.",
+  "Before you sleep, keep today's little moments.",
+  "Your journal is waiting. Just one line is enough."
+];
+function jmessage(d, date, jh) {
+  const n = String(d.name || "").split(" ")[0].slice(0, 30);
+  const i = parseInt(date.replace(/-/g, ""), 10) % LINES_J.length;
+  return { title: `Time to journal${n ? ", " + n : ""} ${jh >= 18 || jh < 5 ? "🌙" : "✍🏾"}`, body: LINES_J[i], url: "/signup", tag: "lt-journal" };
+}
 async function send(sub, payload) {
   init();
   return webpush.sendNotification(sub, JSON.stringify(payload), { TTL: 6 * 3600 });
 }
-module.exports = { init, db, cronKey, localParts, message, send, admin };
+module.exports = { init, db, cronKey, localParts, message, jmessage, send, admin };

@@ -16,5 +16,11 @@
    "destination": "/signup",
    "permanent": false
   }
+ ],
+ "crons": [
+  {
+   "path": "/api/push-send",
+   "schedule": "5 8 * * *"
+  }
  ]
 }

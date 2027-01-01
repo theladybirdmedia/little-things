@@ -11,12 +11,19 @@ module.exports = async (req, res) => {
   const snap = await db.collection("push").where("on", "==", true).get();
   let sent = 0, gone = 0, skipped = 0;
   await Promise.all(snap.docs.map(async doc => {
-    const d = doc.data(), L = P.localParts(d.tz), h = Number.isFinite(d.hour) ? d.hour : 7;
-    if (d.last === L.date || L.hour < h || L.hour > h + 2) { skipped++; return; }
-    try { await P.send(d.sub, P.message(d, L.date)); sent++; await doc.ref.set({ last: L.date }, { merge: true }); }
-    catch (e) {
-      if (e && (e.statusCode === 404 || e.statusCode === 410)) { gone++; await doc.ref.set({ on: false, gone: Date.now() }, { merge: true }); }
+    const d = doc.data(), L = P.localParts(d.tz), h = Number.isFinite(d.hour) ? d.hour : 7, jh = Number.isFinite(d.jhour) ? d.jhour : 21;
+    const due = [];
+    if (d.morning !== false && d.last !== L.date && L.hour >= h && L.hour <= h + 2) due.push(["last", P.message(d, L.date)]);
+    if (d.jon && d.lastJ !== L.date && L.hour >= jh && L.hour <= jh + 2) due.push(["lastJ", P.jmessage(d, L.date, jh)]);
+    if (!due.length) { skipped++; return; }
+    for (const [k, msg] of due) {
+      try { await P.send(d.sub, msg); sent++; await doc.ref.set({ [k]: L.date }, { merge: true }); }
+      catch (e) {
+        if (e && (e.statusCode === 404 || e.statusCode === 410)) { gone++; await doc.ref.set({ on: false, gone: Date.now() }, { merge: true }); return; }
+      }
     }
   }));
-  res.json({ ok: true, sent, gone, skipped, total: snap.size });
+  let letters = 0;
+  try { letters = await require("./_letters").run(); } catch (e) {}
+  res.json({ ok: true, sent, gone, skipped, total: snap.size, letters });
 };

@@ -2968,6 +2968,133 @@ const c=document.createElement("style");c.textContent=`.pushc{margin-top:14px;pa
 .pushrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 15px "Outfit"}.pushrow span{white-space:nowrap}.pushrow select{font:500 15px "Outfit";padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
 .pushoff{all:unset;cursor:pointer;display:block;margin:10px auto 0;font:500 13.5px "Outfit";opacity:.7}`;document.head.appendChild(c);
 })();
+
+
+
+
+/* ===== v58: letter to December you, sealed in the journal and emailed on the day ===== */
+(()=>{const dec=d=>`${d} December 2027`;
+const FL=()=>(st.fl=st.fl||{});
+const openDay=L=>new Date(2027,11,L.day||20);
+const isOpen=L=>!!(L.sealed&&today()>=openDay(L));
+async function api(b){if(!ME)throw new Error("signin");const t=await ME.getIdToken();const r=await fetch("/api/letter",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(b)});if(!r.ok)throw new Error("api");return r.json()}
+function card(){const L=FL(),days=[];if(L.sch&&!L.sealed){L.sealed=L.sch;L.mail=false};for(let i=10;i<=30;i++)days.push(i);
+ const em=(typeof ME!="undefined"&&ME&&ME.email)||"",sel=`<select id="flday" aria-label="Day your letter opens">${days.map(x=>`<option value="${x}" ${(L.day||20)==x?"selected":""}>${dec(x)}</option>`).join("")}</select>`;
+ if(isOpen(L))return`<div class="card" id="flcard"><h2>💌 A letter from January you</h2><p class="lead">You wrote this at the start of 2027. Read it slowly.</p><div class="flread">${esc(L.t||"")}</div></div>`;
+ if(L.sealed)return"";
+ return`<div class="card" id="flcard"><h2>A letter to December you</h2><p class="lead">Write to the person you'll be in December 2027. Once you seal it, it disappears until the day you pick. Then it opens right here in your journal.</p><textarea class="grow big" data-fl placeholder="Dear December me," aria-label="Letter to December me">${esc(L.t||"")}</textarea>
+ <div class="lab">Open it on</div>${sel}
+ ${em?`<label class="flmail"><input type="checkbox" id="flmc" ${L.mail===false?"":"checked"}><span>Also send it to my email<small>${esc(em)}</small></span></label>`:""}
+ <div class="tools"><button class="btn" id="flseal" style="width:100%">Seal my letter 🔒</button></div></div>`}
+const _gh58=goalsHtml;goalsHtml=function(){const h=_gh58(),i=h.indexOf('<div class="card" id="flcard">');return i<0?h+card():h.slice(0,i)+card()};
+const _hh58=homeHtml;homeHtml=function(){const h=_hh58(),L=FL();if(!live()||!isOpen(L)||L.read)return h;
+ const c=`<div class="card flhome"><div class="skk">💌 It's here</div><h2>A letter from January you</h2><p class="lead">You wrote this at the start of 2027. It's finally time to read it.</p><button class="btn" type="button" id="flgoread" style="width:100%">Open my letter</button></div>`;
+ const k=h.indexOf('<div class="card');return k<0?h+c:h.slice(0,k)+c+h.slice(k)};
+document.addEventListener("change",e=>{if(e.target.id=="flmc"){FL().mail=e.target.checked;save(false)}});
+document.addEventListener("click",async e=>{const id=e.target.id,L=FL();
+ if(id=="flseal"){e.stopImmediatePropagation();L.t=(document.querySelector("[data-fl]")||{}).value||L.t||"";if(!L.t.trim()){toast("Write your letter first.");return}
+  L.day=+$("#flday").value||20;const mc=$("#flmc");L.mail=!!(mc&&mc.checked&&ME&&ME.email);L.email=L.mail?ME.email:"";
+  if(!confirm(`Seal your letter?\n\nOnce it's sealed, you can't read it, change it or see it again until ${dec(L.day)}.`))return;const b=e.target;b.disabled=true;b.textContent="Sealing…";
+  try{await api({action:"seal",day:L.day,email:L.mail?L.email:"",text:L.mail?L.t:"",name:(st.name||st.user||"").split(" ")[0],tz:Intl.DateTimeFormat().resolvedOptions().timeZone})}catch(x){if(L.mail){toast(x.message=="signin"?"Sign in to seal your letter.":"Couldn't seal it. Check your connection and try again.");b.disabled=false;b.textContent="Seal my letter 🔒";return}}
+  L.sealed=Date.now();delete L.sch;delete L.open;save();renderRev();toast("Sealed 💌 It will find you in December.");scrollTo({top:0,behavior:"smooth"});return}
+ if(id=="flgoread"){L.read=Date.now();save(false);go("rev");setTimeout(()=>{const c=$("#flcard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},300)}},true);
+const c=document.createElement("style");c.textContent=`.flread{white-space:pre-wrap;font-family:'Caveat',cursive;font-size:24px;line-height:1.35;margin-top:6px}
+.flmail{display:flex;gap:10px;align-items:center;margin:14px 0 8px;font:400 15px "Outfit"}.flmail input{width:20px;height:20px;accent-color:var(--pc);flex:none}.flmail small{display:block;font-size:13px;color:var(--mu,#7a7f6a)}`;document.head.appendChild(c);
+})();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ===== v59: simpler morning reminder setup ===== */
+(()=>{const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=()=>!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+const can=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const P=()=>(st.push=st.push||{});
+const hr=h=>`${(h%12)||12}:00 ${h<12?"AM":"PM"}`;
+const sel=h=>`<select id="pushhr" aria-label="Reminder time">${[5,6,7,8,9,10,11,12,18,19,20,21].map(x=>`<option value="${x}"${x==h?" selected":""}>${hr(x)}</option>`).join("")}</select>`;
+const SHARE=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
+const PLUS=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+const steps=`<div class="a2s"><div class="a2i">${SHARE}</div><div><b>1.</b> Tap <b>Share</b> at the bottom of Safari</div></div><div class="a2s"><div class="a2i">${PLUS}</div><div><b>2.</b> Tap <b>Add to Home Screen</b></div></div><p class="a2n">Then open Little Things from your Home Screen. We'll ask you once, and you're set.</p>`;
+const cal=`<details class="pcal"><summary>Prefer a calendar reminder?</summary><div class="hrow2" style="margin-top:10px"><input type="time" id="gprt" value="${st.gprt||"07:00"}" aria-label="Reminder time"><button class="btn ghost small" id="gprg">Google Calendar</button><button class="btn ghost small" id="gpri">Phone calendar</button></div></details>`;
+const VAPID="BMAEID4_AIJEHcjKOQhpAFRIwRPNo9nVRSAJjwOZTekSCazUPmE-y3sy1OidzEh1L5rGZ4EZ8HpEM8_WrrqQybs";
+const u8=b=>{const p="=".repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+const jsel=h=>`<select id="jhr" aria-label="Journal nudge time">${[17,18,19,20,21,22,23].map(x=>`<option value="${x}"${x==h?" selected":""}>${hr(x)}</option>`).join("")}</select>`;
+const tz=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
+async function napi(body){if(!ME)throw new Error("signin");const t=await ME.getIdToken();const r=await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(body)});if(!r.ok)throw new Error("api");return r.json()}
+async function setN(kind,val,btn){const p=P(),subbed=!!(p.on&&can()&&Notification.permission=="granted");
+ const want={morning:subbed?p.morning!==false:false,jon:subbed?!!p.jon:false};want[kind]=val;
+ const hour=+(($("#pushhr")||{}).value||p.hour||7),jhour=+(($("#jhr")||{}).value||p.jhour||21);
+ if(btn)btn.classList.toggle("on",val);
+ try{
+  if(!want.morning&&!want.jon){try{const reg=await navigator.serviceWorker.getRegistration();const s=reg&&await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(_){}await napi({action:"unsub"});Object.assign(p,{on:0,morning:false,jon:false});save(false);toast("Phone nudges turned off.");return}
+  if(!subbed){const reg=await navigator.serviceWorker.register("/sw.js");await navigator.serviceWorker.ready;
+   const perm=await Notification.requestPermission();if(perm!="granted"){if(btn)btn.classList.remove("on");toast("Notifications are blocked. You can allow them in your phone's settings.");return}
+   let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+   await napi({action:"sub",sub:sub.toJSON(),hour,jhour,morning:want.morning,jon:want.jon,tz:tz(),name:(st.name||st.user||"").split(" ")[0],plan:!!(st.gp&&Object.keys(st.gp).length)});
+   Object.assign(p,{on:1,hour,jhour,morning:want.morning,jon:want.jon});save(false);toast("Done 💛 Check your notifications.");return}
+  await napi({action:"set",morning:want.morning,jon:want.jon,hour,jhour,tz:tz()});Object.assign(p,{morning:want.morning,jon:want.jon,hour,jhour});save(false);
+  toast(val?(kind=="jon"?`You'll get a journal reminder around ${hr(jhour)}.`:`You'll get your goal steps around ${hr(hour)}.`):(kind=="jon"?"Journal reminder turned off.":"Goal steps reminder turned off."))}
+ catch(e){if(btn)btn.classList.toggle("on",!val);toast(e.message=="signin"?"Sign in to turn on nudges.":"Couldn't change that. Check your connection and try again.")}}
+document.addEventListener("change",async e=>{if(e.target.id!="jhr")return;const h=+e.target.value,p=P();p.jhour=h;save(false);if(p.on&&p.jon){try{await napi({action:"set",jhour:h,tz:tz()});toast(`Your journal nudge now comes around ${hr(h)}.`)}catch(_){}}});
+const _pc=window.__pushCard;
+window.__pushCard=function(){const p=P();
+ if(p.on&&can()&&Notification.permission=="granted")return _pc();
+ if(iOS&&!standalone())return`<div class="pushc"><div class="pushk">Daily reminder</div><h3>Get a nudge every morning</h3><p class="lead" style="margin:2px 0 10px">Add Little Things to your Home Screen. It takes 5 seconds.</p>${steps}${cal}</div>`;
+ if(can())return _pc().replace(/<\/div>$/,cal+"</div>");
+ return _pc()};
+function sheet(inner){let s=$("#pask");if(s)s.remove();s=document.createElement("div");s.id="pask";s.className="pask";s.innerHTML=`<div class="paskb" role="dialog" aria-label="Morning reminder"><div class="pushk">Daily reminder</div>${inner}<button type="button" class="pushoff" id="pasklater">Not now</button></div>`;document.body.appendChild(s);requestAnimationFrame(()=>s.classList.add("on"))}
+const close=()=>{const s=$("#pask");if(s){s.classList.remove("on");setTimeout(()=>s.remove(),300)}};
+function maybeAsk(){const p=P();if(typeof ME=="undefined"||!ME||p.on||$("#pask"))return;
+ const mode=iOS&&!standalone()?"a2hs":can()&&Notification.permission=="default"?"ask":"";if(!mode)return;
+ if(p["asked_"+mode]&&Date.now()-p["asked_"+mode]<(mode=="a2hs"?7:3)*864e5)return;
+ p["asked_"+mode]=Date.now();save(false);
+ if(mode=="ask")sheet(`<h3>Want a gentle nudge every morning?</h3><p class="lead" style="margin:2px 0 12px">We'll let you know when your little steps for the day are ready.</p><div class="pushrow"><span>Remind me at</span>${sel(p.hour||7)}</div><button type="button" class="btn" id="pushon" style="width:100%;margin-top:12px">Yes, remind me</button>`);
+ else sheet(`<h3>Get a nudge every morning</h3><p class="lead" style="margin:2px 0 12px">Add Little Things to your Home Screen. It opens like an app, and we can remind you every morning.</p>${steps}`)}
+const _hh59=homeHtml;homeHtml=function(){const h=_hh59();setTimeout(maybeAsk,1800);return h};
+document.addEventListener("click",e=>{if(e.target.id=="pasklater"){close();return}
+ if(e.target.id=="pushon"&&e.target.closest("#pask")){let n=0;const t=setInterval(()=>{if(P().on||++n>40){clearInterval(t);close()}},500)}});
+const _rs59=renderSet;renderSet=function(){_rs59.apply(this,arguments);try{const t=$("#remt"),c=t&&(t.closest(".rwrap")||t.closest(".card"));if(!c)return;const p=P(),subbed=!!(p.on&&can()&&Notification.permission=="granted"),h=p.hour||7,tab=st.remTab||"phone";
+ const tsel=(id,v,lab)=>{const opts=[];for(let x=5;x<=23;x++)opts.push(String(x).padStart(2,"0")+":00");if(!opts.includes(v))opts.push(v);return`<select id="${id}" aria-label="${lab}">${opts.map(o=>`<option value="${o}"${o==v?" selected":""}>${hr(+o.slice(0,2)).replace(":00",":"+o.slice(3))}</option>`).join("")}</select>`};
+ const chips=(g,ph)=>`<button type="button" class="rchip" id="${g}">Google</button><button type="button" class="rchip" id="${ph}">Phone</button>`;
+ let body;
+ if(tab=="cal")body=`<div class="vCi"><div class="rtx"><b>Daily reminder</b><small>Your 3 daily steps, in your calendar.</small></div></div><div class="vCt">${tsel("gprt",st.gprt||"07:00","Daily reminder time")}${chips("gprg","gpri")}</div>
+ <div class="vCi"><div class="rtx"><b>Journal</b><small>Time to write, in your calendar.</small></div></div><div class="vCt">${tsel("remt",st.remind||"21:00","Journal time")}${chips("remg","remios")}</div>`;
+ else if(iOS&&!standalone())body=`<div class="vCi"><div class="rtx"><b>One quick step first</b><small>To get notifications on iPhone, add Little Things to your Home Screen. Then turn them on here.</small></div></div><div class="rhow">${steps}</div><input type="hidden" id="remt" value="${st.remind||"21:00"}">`;
+ else if(!can())body=`<div class="vCi"><div class="rtx"><b>Not available here</b><small>This browser can't show notifications. Use <b>In your calendar</b> instead.</small></div></div><input type="hidden" id="remt" value="${st.remind||"21:00"}">`;
+ else body=`<div class="vCi"><div class="rtx"><b>Daily reminder</b><small>Turn this on so you can smash your 2027 goals. I'll send you 3 small steps every day.</small></div><button type="button" class="stog rtg ${subbed&&p.morning!==false?"on":""}" id="ntgm" aria-label="Daily reminder"></button></div><div class="vCt">Notify me at ${sel(h)}</div>
+ <div class="vCi"><div class="rtx"><b>Journal</b><small>Turn this on and I'll remind you to write about your day. Even 2 minutes counts.</small></div><button type="button" class="stog rtg ${subbed&&p.jon?"on":""}" id="ntgj" aria-label="Journal"></button></div><div class="vCt">Notify me at ${jsel(p.jhour||21)}</div><input type="hidden" id="remt" value="${st.remind||"21:00"}">`;
+ c.classList.add("rwrap");c.innerHTML=`<h2 style="display:none">Daily reminder</h2><div class="card rmin"><div class="vCtabs" role="tablist"><button type="button" data-rtab="phone" class="${tab!="cal"?"on":""}">On your phone</button><button type="button" data-rtab="cal" class="${tab=="cal"?"on":""}">In your calendar</button></div>${body}</div>`}catch(e){}};
+document.addEventListener("click",e=>{const tb=e.target.closest("[data-rtab]");if(tb){st.remTab=tb.dataset.rtab;save(false);renderSet();return}});
+document.addEventListener("change",e=>{if(e.target.id=="gprt"){st.gprt=e.target.value;save(false)}if(e.target.id=="remt"&&e.target.tagName=="SELECT"){st.remind=e.target.value;save(false)}});
+document.addEventListener("click",e=>{const id=e.target.id;if(id=="ntgm"||id=="ntgj"){setN(id=="ntgm"?"morning":"jon",!e.target.classList.contains("on"),e.target);return}if(id=="a2hsw"){const r=$("#rhow");if(r)r.hidden=!r.hidden}});
+document.addEventListener("click",e=>{if(e.target.id!="pushon")return;const box=e.target.closest(".pushc,.paskb,.rmin"),mine=box&&box.querySelector("#pushhr");if(mine)document.querySelectorAll("#pushhr").forEach(x=>x.value=mine.value)},true);
+const c=document.createElement("style");c.textContent=`.vCtabs{display:flex;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:999px;padding:4px;margin-bottom:6px}.vCtabs button{all:unset;flex:1;text-align:center;font:500 13.5px "Outfit";padding:8px 0;border-radius:999px;cursor:pointer}.vCtabs .on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.vCi{display:flex;align-items:center;gap:12px;padding-top:14px}.vCt{display:flex;align-items:center;gap:8px;justify-content:flex-end;font:400 13.5px "Outfit";padding:8px 0 14px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.rmin .vCt:last-of-type{border:0;padding-bottom:2px}.vCt select{font:500 14px "Outfit";padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);margin:0;width:auto;max-width:none}.vCt .rchip{padding:6px 12px;font-size:13px}
+.card.rwrap{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}.rwrap>.card{margin:0 0 14px}.rnote{font:400 12.5px/1.45 "Outfit";opacity:.65;margin:8px 0 0}.rmh{font:600 11px "Outfit";letter-spacing:.12em;text-transform:uppercase;color:var(--pc);margin:14px 0 2px}.rmh:first-child{margin-top:0}
+.rrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.rrow:last-child{border-bottom:0}
+.rtx{flex:1;min-width:0}.rtx b{display:block;font:500 15.5px "Outfit"}.rtx small{display:block;font:400 12.5px "Outfit";opacity:.65}
+.rrow select{max-width:none!important;padding-right:4px!important}.rrow select,.rrow input[type=time]{font:500 14px "Outfit";padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);width:auto;max-width:96px;margin:0}
+.rch{display:flex;flex-direction:column;gap:4px}.rchip{all:unset;cursor:pointer;font:500 12px "Outfit";padding:4px 10px;border-radius:999px;border:1px solid var(--line);text-align:center;background:#fff}
+.rtg{flex:none;border:0;cursor:pointer}.rlink{all:unset;cursor:pointer;font:500 14px "Outfit";color:var(--pc)}.rhow{padding:4px 0 8px}
+.a2s{display:flex;align-items:center;gap:12px;margin:8px 0;font:400 15px/1.35 "Outfit"}.a2s b{font-weight:600}
+.a2i{flex:none;width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#1f7aec}
+.a2n{font:400 13.5px/1.45 "Outfit";opacity:.75;margin:10px 0 0}
+.pcal{margin-top:12px}.pcal summary{cursor:pointer;font:500 13.5px "Outfit";color:var(--pc);list-style:none}.pcal summary::-webkit-details-marker{display:none}
+.pask{position:fixed;inset:0;z-index:300;background:rgba(20,25,15,0);display:flex;align-items:flex-end;justify-content:center;transition:background .3s}.pask.on{background:rgba(20,25,15,.35)}
+.paskb{width:100%;max-width:480px;background:var(--bg,#f7f5ee);border-radius:26px 26px 0 0;padding:22px 22px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s;text-align:left}.pask.on .paskb{transform:none}
+.paskb h3{font:500 21px/1.25 "Playfair Display",serif;margin:4px 0 4px}`;document.head.appendChild(c);
+})();
 boot();
 </script>
 </body>

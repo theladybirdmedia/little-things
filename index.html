@@ -284,5 +284,11 @@ footer svg{width:17px;height:17px}
  <a class="logo" href="/"><img src="img/icon.png" alt="">Little Things</a>
  <div class="r"><a href="https://www.instagram.com/_theladybird_/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@_theladybird_</a><a href="/privacy">Privacy</a></div>
 </div></footer>
+<script>/* visit counter: numbers only */(()=>{try{const q=new URLSearchParams(location.search);let f=(q.get("from")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24);
+if(!f){const r=document.referrer;if(r&&!r.includes(location.host)){const h=new URL(r).hostname;f=/instagram/.test(h)?"instagram":/facebook|fb\./.test(h)?"facebook":/whatsapp|wa\.me/.test(h)?"whatsapp":/(^|\.)t\.co$|twitter|(^|\.)x\.com$/.test(h)?"x":/tiktok/.test(h)?"tiktok":/linkedin|lnkd/.test(h)?"linkedin":/google/.test(h)?"google":/snapchat/.test(h)?"snapchat":"other"}}
+const g=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+if(f&&!g("lt_from"))put("lt_from",f);
+const d=new Date(),day=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),page="landing";if(g("lt_v_"+page)==day)return;const first=g("lt_v")!=day;
+fetch("/api/visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page,from:f||"direct",day,first}),keepalive:true}).then(r=>{if(r.ok){put("lt_v_"+page,day);put("lt_v",day)}}).catch(()=>{})}catch(e){}})();</script>
 </body>
 </html>

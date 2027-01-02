@@ -45,6 +45,8 @@ td.e{white-space:normal;word-break:break-all}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:26px}input[type=search]{min-width:0;width:100%}}
 .rv{display:grid;gap:10px}.rvi{border:1px solid rgb(60 10 30/.08);border-radius:16px;padding:14px 16px;background:#fff}.rvi .rs{color:#f2b630;font-size:17px;letter-spacing:2px}.rvi .rs i{color:#e5dfe8;font-style:normal}.rvi p{margin:6px 0 8px;font-size:15px;line-height:1.5}.rvi small{color:var(--mute);font-size:12.5px}
 .fu{display:grid;gap:9px}.fr{display:grid;grid-template-columns:130px 1fr 92px;gap:10px;align-items:center;font-size:14.5px}.fr .bt{height:12px;border-radius:8px;background:rgb(60 10 30/.06);overflow:hidden}.fr .bt i{display:block;height:100%;border-radius:8px;background:var(--acc,#6b3fa0)}.fr em{font-style:normal;color:var(--mute);font-size:12.5px;text-align:right}.fh{display:flex;gap:6px;margin:0 0 14px}.fh button{border:1px solid rgb(60 10 30/.12);background:#fff;border-radius:99px;padding:7px 13px;font:500 13px "Outfit";cursor:pointer}.fh button.on{background:#1d1630;color:#fff;border-color:#1d1630}
+.fr2{display:grid;grid-template-columns:150px 1fr 110px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(0,0,0,.05)}.fr2:last-child{border:0}.fl b,.fn b{display:block;font-size:14px}.fl small,.fn small{display:block;font-size:11.5px;color:var(--mute);margin-top:1px}.fn{text-align:right}.fn b{font-size:18px}.fb{height:12px;border-radius:99px;background:rgba(0,0,0,.05);overflow:hidden}.fb i{display:block;height:100%;border-radius:99px;background:var(--acc,currentColor);opacity:.85}
+.vt{width:100%;border-collapse:collapse;font-size:14px}.vt th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:6px 4px;border-bottom:1px solid rgba(0,0,0,.08)}.vt td{padding:9px 4px;border-bottom:1px solid rgba(0,0,0,.05)}.vt td+td,.vt th+th{text-align:right}
 </style>
 </head>
 <body>
@@ -69,6 +71,14 @@ td.e{white-space:normal;word-break:break-all}
   <div class="card"><h2>Still writing</h2><p class="msg" style="margin:-4px 0 12px">How many people wrote in their journal each week. Only the number of people, never what they wrote.</p>
    <div class="kpis" style="margin:0 0 14px"><div class="kpi"><small>Wrote this week</small><b id="w1">–</b></div><div class="kpi"><small>Wrote today</small><b id="w2">–</b></div><div class="kpi"><small>Ever wrote</small><b id="w3">–</b></div></div>
    <div class="bars" id="wbars"></div><p class="msg" id="wmsg" hidden></p></div>
+  <div class="card"><h2>Visits</h2><p class="msg" style="margin:-4px 0 12px">From seeing your journal to signing up. Each person counts once a day. Only numbers.</p>
+   <div class="fh" style="margin:0 0 12px"><button type="button" class="on" data-vr="7">Last 7 days</button><button type="button" data-vr="1">Today</button><button type="button" data-vr="30">Last 30 days</button></div>
+   <div class="fun" id="vfun"></div>
+   <h3 style="font-size:14px;margin:18px 0 8px">Landing page visits per day</h3>
+   <div class="bars" id="vbars"></div>
+   <h3 style="font-size:14px;margin:18px 0 8px">Where they came from</h3>
+   <table class="vt"><thead><tr><th>From</th><th>Visits</th><th>Signed up</th></tr></thead><tbody id="vsrc"></tbody></table>
+   <p class="msg" id="vmsg" hidden></p></div>
   <div class="card"><h2>Most used features</h2><div class="fh"><button type="button" data-fm="people" class="on">By people</button><button type="button" data-fm="times">By times used</button></div><div class="fu" id="fu"></div><p class="msg" id="fuempty" hidden>No usage yet. It fills in as people use the journal.</p></div>
   <div class="card"><h2 id="rvh">Reviews</h2><div class="rv" id="rv"></div><p class="msg" id="rvempty" hidden>No reviews yet. They'll show here when people send one from the journal menu.</p></div>
   <div class="card">
@@ -116,8 +126,24 @@ async function load(){
 async function loadActive(){try{const t=await auth.currentUser.getIdToken();const r=await fetch("/api/stats",{headers:{Authorization:"Bearer "+t}});if(!r.ok)throw 0;const j=await r.json();
  const mon=d=>{const x=new Date(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);x.setHours(0,0,0,0);return x};const now=new Date(),W=[];for(let i=7;i>=0;i--){const d=mon(now);d.setDate(d.getDate()-7*i);W.push(d)}
  const cnt=W.map(d=>j.weeks[dkey(d)]||0),mx=Math.max(1,...cnt);$("#w1").textContent=cnt[cnt.length-1];$("#w2").textContent=j.days[dkey(now)]||0;$("#w3").textContent=j.people;
- $("#wbars").innerHTML=W.map((d,i)=>`<div class="bar" title="${cnt[i]} people wrote in the week of ${d.toDateString()}"><em>${cnt[i]||""}</em><i style="height:${Math.round(cnt[i]/mx*100)}%"></i><span>${d.getDate()}/${d.getMonth()+1}</span></div>`).join("");
- if(!j.people){$("#wmsg").hidden=false;$("#wmsg").textContent="No writing recorded yet. This starts counting from today."}}catch(e){$("#wmsg").hidden=false;$("#wmsg").textContent="Couldn't load this right now. Refresh to try again."}}
+ drawVisits(j);$("#wbars").innerHTML=W.map((d,i)=>`<div class="bar" title="${cnt[i]} people wrote in the week of ${d.toDateString()}"><em>${cnt[i]||""}</em><i style="height:${Math.round(cnt[i]/mx*100)}%"></i><span>${d.getDate()}/${d.getMonth()+1}</span></div>`).join("");
+ if(!j.people){$("#wmsg").hidden=false;$("#wmsg").textContent="No writing recorded yet. This starts counting from today."}}catch(e){$("#wmsg").hidden=false;$("#wmsg").textContent="Couldn't load this right now. Refresh to try again.";$("#vmsg").hidden=false;$("#vmsg").textContent="Couldn't load visits right now. Refresh to try again."}}
+const SRC={whatsapp:"WhatsApp",instagram:"Instagram",facebook:"Facebook",x:"X (Twitter)",tiktok:"TikTok",linkedin:"LinkedIn",google:"Google",snapchat:"Snapchat",direct:"Direct (link opened in an app or typed)",other:"Other sites"};
+const srcName=k=>SRC[k]||k.charAt(0).toUpperCase()+k.slice(1);
+let VJ=null,VR=7;
+function drawVisits(j){if(j)VJ=j;if(!VJ)return;const V=VJ.visits||{},now=new Date(),back=n=>{const d=new Date(now);d.setDate(d.getDate()-n);d.setHours(0,0,0,0);return d};
+ const start=back(VR-1),sk=dkey(start),In=Object.entries(V).filter(([k])=>k>=sk).map(([,v])=>v);
+ const L=In.reduce((a,v)=>a+(v.landing||0),0),S=In.reduce((a,v)=>a+(v.signup||0),0),U=ROWS.filter(r=>r.created&&new Date(r.created)>=start).length;
+ const pc=(a,b)=>b?Math.min(100,Math.round(a/b*100))+"%":"–",top=Math.max(1,L,S,U);
+ $("#vfun").innerHTML=[["Landing page","saw your journal",L,""],["Sign-up page","tapped Start my journal",S,L?pc(S,L)+" of visitors":""],["Signed up","made an account",U,L?pc(U,L)+" of visitors":""]].map(([t,s,n,p])=>`<div class="fr2"><div class="fl"><b>${t}</b><small>${s}</small></div><div class="fb"><i style="width:${Math.max(2,Math.round(n/top*100))}%"></i></div><div class="fn"><b>${n}</b><small>${p}</small></div></div>`).join("");
+ const days=[];for(let i=13;i>=0;i--)days.push(back(i));const c=days.map(d=>(V[dkey(d)]||{}).landing||0),mx=Math.max(1,...c);
+ $("#vbars").innerHTML=days.map((d,i)=>`<div class="bar" title="${c[i]} landing page visits on ${d.toDateString()}"><em>${c[i]||""}</em><i style="height:${Math.round(c[i]/mx*100)}%"></i><span>${d.getDate()}/${d.getMonth()+1}</span></div>`).join("");
+ const vs={},ss={};In.forEach(v=>Object.entries(v.src||{}).forEach(([s,n])=>vs[s]=(vs[s]||0)+n));
+ ROWS.filter(r=>r.from&&r.created&&new Date(r.created)>=start).forEach(r=>ss[r.from]=(ss[r.from]||0)+1);
+ const keys=[...new Set([...Object.keys(vs),...Object.keys(ss)])].sort((a,b)=>(vs[b]||0)-(vs[a]||0));
+ $("#vsrc").innerHTML=keys.map(k=>`<tr><td>${esc(srcName(k))}</td><td>${vs[k]||0}</td><td>${ss[k]||0}</td></tr>`).join("");
+ $("#vmsg").hidden=!!(L||S||keys.length);$("#vmsg").textContent="No visits counted yet. This starts counting from today."}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vr]");if(!b)return;VR=+b.dataset.vr;document.querySelectorAll("[data-vr]").forEach(x=>x.classList.toggle("on",x==b));drawVisits()});
 function draw(){
  const now=new Date(),tk=dkey(now),wk=new Date(now);wk.setDate(wk.getDate()-6);wk.setHours(0,0,0,0);
  $("#k1").textContent=ROWS.length;

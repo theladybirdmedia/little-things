@@ -3510,7 +3510,16 @@ const c=document.createElement("style");c.textContent=`#rcm .rcbox{text-align:le
  if(mode=="unlockrc"){$("#al").textContent="Type the new password you just made, and your recovery code. You only do this once.";$("#apwl").textContent="Your new password"}
  let h=$("#arch");if(mode=="unlockrc"){if(!h){h=document.createElement("p");h.id="arch";h.className="shint";h.style.cssText="margin:6px 2px 0;font-size:12.5px;opacity:.7";$("#anw").appendChild(h)}h.textContent="All 16 letters and numbers. Dashes and small letters are fine.";h.hidden=false}else if(h)h.hidden=true}catch(e){}};
 })();
+/* ===== v71: remember where a new person came from (WhatsApp, Instagram…) ===== */
+(()=>{if(typeof logSignup!="function")return;const _ls71=logSignup;logSignup=function(extra){let add={};try{const made=ME&&ME.metadata&&ME.metadata.creationTime?new Date(ME.metadata.creationTime):null;if(!st.fromSent&&made&&Date.now()-made<2*864e5){add={from:localStorage.getItem("lt_from")||"direct"}}}catch(e){}
+ const r=_ls71.call(this,Object.assign(add,extra||{}));if(add.from)Promise.resolve(r).then(()=>{st.fromSent=1;save(false)}).catch(()=>{});return r}})();
 boot();
 </script>
+<script>/* visit counter: numbers only */(()=>{try{const q=new URLSearchParams(location.search);let f=(q.get("from")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24);
+if(!f){const r=document.referrer;if(r&&!r.includes(location.host)){const h=new URL(r).hostname;f=/instagram/.test(h)?"instagram":/facebook|fb\./.test(h)?"facebook":/whatsapp|wa\.me/.test(h)?"whatsapp":/(^|\.)t\.co$|twitter|(^|\.)x\.com$/.test(h)?"x":/tiktok/.test(h)?"tiktok":/linkedin|lnkd/.test(h)?"linkedin":/google/.test(h)?"google":/snapchat/.test(h)?"snapchat":"other"}}
+const g=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+if(f&&!g("lt_from"))put("lt_from",f);
+const d=new Date(),day=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),page="signup";if(g("lt_v_"+page)==day)return;const first=g("lt_v")!=day;
+fetch("/api/visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page,from:f||"direct",day,first}),keepalive:true}).then(r=>{if(r.ok){put("lt_v_"+page,day);put("lt_v",day)}}).catch(()=>{})}catch(e){}})();</script>
 </body>
 </html>
